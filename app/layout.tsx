@@ -28,13 +28,22 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Zolacoco Tarot｜抽一張屬於妳的牌",
+  applicationName: "Zolacoco",
   description: "由 Zola 陪妳透過塔羅看清此刻的感情、工作、人際與今日指引。",
   other: {
     "codex-preview": "development",
+    "apple-mobile-web-app-title": "Zolacoco",
   },
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
+    icon: [
+      { url: "/icons/zolacoco-pearl-32-v1.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/zolacoco-pearl-192-v1.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/zolacoco-pearl-512-v1.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: "/icons/zolacoco-pearl-32-v1.png",
+    apple: [
+      { url: "/icons/zolacoco-apple-touch-180-v1.png", sizes: "180x180", type: "image/png" },
+    ],
   },
 };
 
