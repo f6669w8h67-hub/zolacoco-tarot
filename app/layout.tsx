@@ -32,9 +32,18 @@ export const metadata: Metadata = {
   other: {
     "codex-preview": "development",
   },
+  manifest: "/site.webmanifest",
+  appleWebApp: { title: "Zolacoco" },
   icons: {
-    icon: "/favicon.svg",
-    shortcut: "/favicon.svg",
+    icon: [
+      { url: "/icons/zolacoco-key-32.png", sizes: "32x32", type: "image/png" },
+      { url: "/icons/zolacoco-key-192.png", sizes: "192x192", type: "image/png" },
+      { url: "/icons/zolacoco-key-512.png", sizes: "512x512", type: "image/png" },
+    ],
+    shortcut: "/icons/zolacoco-key-32.png",
+    apple: [
+      { url: "/icons/zolacoco-key-180.png", sizes: "180x180", type: "image/png" },
+    ],
   },
 };
 
