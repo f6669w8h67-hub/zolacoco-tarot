@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useState } from "react";
 
-import { TRIAL_LIMIT, type TrialFeature } from "@/lib/visitor-trial";
+import { TRIAL_LIMIT, type TrialFeature, authHref } from "@/lib/visitor-trial";
 import MemberPrices from "./member-prices";
 import "./styles/visitor-trial.css";
 
@@ -41,12 +41,6 @@ export function useTrial() {
  * to LINE once instead of LINE → site → LINE (the keyword auto-reply sends people back to the site).
  */
 export const membershipApplyHref = "/account#apply";
-
-/** Sign-up / sign-in that come back to the page she was on (the homepage's trial block on "/"). */
-export function authHref(kind: "sign-up" | "sign-in", pathname: string | null) {
-  const back = !pathname || pathname === "/" ? "/#trial" : pathname;
-  return `/${kind}?redirect_url=${encodeURIComponent(back)}`;
-}
 
 type TrialResponse = { mode?: unknown; remaining?: unknown };
 

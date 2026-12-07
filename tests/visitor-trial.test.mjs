@@ -190,9 +190,17 @@ test("members see nothing; signed out sees 免費註冊; the account's count com
   ].map(([status, data]) => ui.spendOutcome(status, data)), [2, 0, Number.POSITIVE_INFINITY, "failed", "failed", "failed", "failed", "failed", "failed"]);
   assert.match(source0, /if \(outcome === "failed"\) setFailed\(true\); else setRemaining\(outcome\);\n\s+\}\)\n\s+\.catch\(\(\) => \{ setFailed\(true\); \}\);/, "network failure stops too");
   assert.equal(ui.membershipApplyHref, "/account#apply");
-  assert.equal(ui.authHref("sign-up", "/"), "/sign-up?redirect_url=%2F%23trial");
-  assert.equal(ui.authHref("sign-up", null), "/sign-up?redirect_url=%2F%23trial");
-  assert.equal(ui.authHref("sign-in", "/pendulum"), "/sign-in?redirect_url=%2Fpendulum");
+  // One rule for every 免費註冊 / 登入 link: back to the page she was on, always a path on this site.
+  const { authHref } = await loadTypescript("lib/visitor-trial.ts");
+  assert.equal(authHref("sign-up", "/"), "/sign-up?redirect_url=%2F%23trial");
+  assert.equal(authHref("sign-up", null), "/sign-up?redirect_url=%2F%23trial");
+  assert.equal(authHref("sign-in", "/pendulum"), "/sign-in?redirect_url=%2Fpendulum");
+  assert.equal(authHref("sign-up", "/healing-room"), "/sign-up?redirect_url=%2Fhealing-room");
+  assert.equal(authHref("sign-in", "/sign-in"), "/sign-in?redirect_url=%2Faccount", "never back to the sign-in page itself");
+  assert.equal(authHref("sign-up", "/sign-up/verify"), "/sign-up?redirect_url=%2Faccount");
+  for (const odd of ["https://evil.example/x", "//evil.example", "javascript:alert(1)", ""]) {
+    assert.equal(authHref("sign-up", odd), "/sign-up?redirect_url=%2F%23trial", odd);
+  }
   const source = await read("app/visitor-trial.tsx");
   assert.match(source, /fetch\("\/api\/trial", \{ cache: "no-store" \}\)/);
   assert.match(source, /fetch\("\/api\/trial", \{ method: "POST", headers: \{ "content-type": "application\/json" \}, body: JSON\.stringify\(\{ feature \}\) \}\)/);

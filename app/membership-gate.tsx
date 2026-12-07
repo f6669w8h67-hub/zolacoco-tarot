@@ -7,7 +7,7 @@ import { useEffect, useState } from "react";
 
 import { isCoachingRoute, isPublicMembershipPage, isStudentRoute } from "@/lib/membership-access";
 import { ZOLA_LINE_URL } from "@/lib/contact";
-import { TRIAL_LIMIT, isVisitorTrialPage } from "@/lib/visitor-trial";
+import { TRIAL_LIMIT, authHref, isVisitorTrialPage } from "@/lib/visitor-trial";
 import { TrialProvider, membershipApplyHref } from "./visitor-trial";
 import "./styles/pearl-page.css";
 import MemberPrices from "./member-prices";
@@ -60,7 +60,7 @@ export default function MembershipGate({ children }: { children: React.ReactNode
   if (!isSignedIn) {
     return <AccessScreen tone="signed-out" eyebrow="zolacoco member" title="登入後，走進妳的占卜空間" message={`這裡是會員專屬空間。還沒有帳號的話，免費註冊後可以先體驗 ${TRIAL_LIMIT} 次塔羅抽牌、靈擺或星骰；想使用全部功能，再申請成為會員。`}>
       <SignInButton mode="modal"><button className="gate-primary" type="button">Email 登入</button></SignInButton>
-      <Link className="gate-secondary" href="/sign-up">免費註冊，先體驗 {TRIAL_LIMIT} 次</Link>
+      <Link className="gate-secondary" href={authHref("sign-up", pathname)}>免費註冊，先體驗 {TRIAL_LIMIT} 次</Link>
     </AccessScreen>;
   }
   if (access.status === "allowed") return children;

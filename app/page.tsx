@@ -16,8 +16,8 @@ import StoryHome from "./story/story-home";
 import { ZOLA_LINE_URL, lineMessageUrl } from "@/lib/contact";
 import { loadMemberProfile } from "@/lib/member-client";
 import { JournalTool } from "./journal/journal-tool";
-import { TrialLimitCard, TrialMeter, authHref, membershipApplyHref, useTrial } from "./visitor-trial";
-import { TRIAL_FEATURES, TRIAL_LIMIT } from "@/lib/visitor-trial";
+import { TrialLimitCard, TrialMeter, membershipApplyHref, useTrial } from "./visitor-trial";
+import { TRIAL_FEATURES, TRIAL_LIMIT, authHref } from "@/lib/visitor-trial";
 import {
   QUESTION_LIMIT, SPREADS, TAROT_TOPICS, type SpreadId, cleanQuestion, consultMessage,
   memberExpiryLabel, recommendedSpread, relationshipLens, spreadAfterTopicChange, spreadForTopic, spreadsForTopic, tarotRecord,

@@ -46,7 +46,9 @@ test("the 會員 tag is for those who would meet a login or apply screen", () =>
 
 test("the panel follows the visitor: register, apply, or see the membership", () => {
   const signedOut = menu.menuPanel({ kind: "signed-out" }, "/pendulum");
-  assert.deepEqual(plain(signedOut.links.map((link) => link.href)), ["/sign-up", "/sign-in?redirect_url=%2Fpendulum"]);
+  // Both come back to the page the menu was opened on (ChatGPT review #69 B1).
+  assert.deepEqual(plain(signedOut.links.map((link) => link.href)), ["/sign-up?redirect_url=%2Fpendulum", "/sign-in?redirect_url=%2Fpendulum"]);
+  assert.deepEqual(plain(menu.menuPanel({ kind: "signed-out" }, "/healing-room").links.map((link) => link.href)), ["/sign-up?redirect_url=%2Fhealing-room", "/sign-in?redirect_url=%2Fhealing-room"]);
   assert.equal(menu.menuPanel({ kind: "signed-out" }, "/sign-in").links[1].href, "/sign-in?redirect_url=%2Faccount", "never back to the sign-in page itself");
   const trial = menu.menuPanel({ kind: "trial", remaining: 2 }, "/");
   assert.equal(trial.title, "免費體驗還剩 2 次");
@@ -76,7 +78,7 @@ test("the rendered menu shows tags and the register panel to a signed-out visito
     const html = renderToStaticMarkup(jsxRuntime.jsx(header.default, { auth }));
     assert.equal((html.match(/class="global-menu-tag">會員</g) || []).length, 4, `auth=${auth}`);
     assert.match(html, /data-viewer="signed-out"/);
-    assert.match(html, /<a href="\/sign-up">免費註冊 →<\/a>/);
+    assert.match(html, /<a href="\/sign-up\?redirect_url=%2F%23trial">免費註冊 →<\/a>/);
     assert.doesNotMatch(html, /zola-admin|完整存檔|VIP/);
   }
 });

@@ -22,7 +22,7 @@ import {
   taipeiDate,
   validateProfileInput,
 } from "@/lib/account-state";
-import { TRIAL_LIMIT, trialRemaining } from "@/lib/visitor-trial";
+import { TRIAL_LIMIT, authHref, trialRemaining } from "@/lib/visitor-trial";
 import type { ClientMember, MemberLoadFailure } from "@/lib/member-client";
 import LineHandoff from "../line-handoff";
 import MemberPrices from "../member-prices";
@@ -145,7 +145,7 @@ export function SignedOutView({ signIn }: { signIn: ReactNode }) {
   return <main className="account-page pearl-page">
     <Hero id="apply" status="尚未登入" statusClass="status-signed-out" title={"一個帳號，\n開啟完整探索空間"}>
       <p className="account-lead">免費註冊後，馬上可以體驗 {TRIAL_LIMIT} 次塔羅抽牌、靈擺或星骰；想使用全部功能，再回到這裡申請成為會員，Zola 確認後就會開通。</p>
-      <div className="account-actions">{signIn}<Link className="account-secondary" href="/sign-up?redirect_url=%2Faccount">免費註冊</Link></div>
+      <div className="account-actions">{signIn}<Link className="account-secondary" href={authHref("sign-up", "/account")}>免費註冊</Link></div>
     </Hero>
     <section className="account-journey" aria-labelledby="account-journey-title">
       <h2 id="account-journey-title">成為會員只要四步</h2>

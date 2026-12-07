@@ -160,7 +160,7 @@ test("the gate card renders as a pearl arch with a shell, title, words and two c
   assert.match(html, /<main class="membership-gate pearl-page gate-signed-out"><section><span class="membership-gate-mark" aria-hidden="true"><svg/);
   assert.match(html, /<h1>登入後，走進妳的占卜空間<\/h1>/);
   assert.match(html, /class="gate-primary" type="button">Email 登入</);
-  assert.match(html, /href="\/sign-up" class="gate-secondary">免費註冊，先體驗 3 次</);
+  assert.match(html, /href="\/sign-up\?redirect_url=%2Fhealing-room" class="gate-secondary">免費註冊，先體驗 3 次</, "after registering she comes back to this page");
   assert.match(html, /免費註冊後可以先體驗 3 次塔羅抽牌、靈擺或星骰；想使用全部功能，再申請成為會員/, "the order a newcomer goes through");
   const loading = renderToStaticMarkup(jsxRuntime.jsx(mod.AccessScreen, { tone: "loading", eyebrow: "member access", title: "正在確認使用權限…", message: "請稍候，正在讀取妳的會員狀態。" }));
   assert.match(loading, /aria-busy="true"/);

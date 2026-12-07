@@ -42,16 +42,66 @@ test("on a phone the button opens LINE in the same tab with the message typed in
   assert.equal(decodeURIComponent(url.search.slice(1)), message);
   assert.match(html, /<button class="account-secondary" type="button">複製訊息<\/button>/);
   assert.match(html, /<details class="account-message-preview"><summary>查看要傳給 Zola 的訊息<\/summary><pre>/);
-  assert.doesNotMatch(html, /line-handoff-tip/, "the IG/FB note only where it applies");
+  assert.doesNotMatch(html, /line-handoff-tip/, "the IG/FB/Threads note only where it applies");
+  assert.doesNotMatch(html, /已經複製好|已複製/, "nothing is copied before the button is pressed");
 });
 
-test("computers get the add-friend page (line.me chat links only reach LINE's homepage there); IG/FB get a note", async () => {
+// Fake clipboards for the click order (ChatGPT review #69, B2).
+const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
+const clipboards = {
+  resolves: () => ({ writeText: async () => undefined }),
+  rejects: () => ({ writeText: async () => { throw new Error("NotAllowedError"); } }),
+  throws: () => ({ writeText: () => { throw new Error("SecurityError"); } }),
+  never: () => ({ writeText: () => new Promise(() => {}) }),
+  missing: () => undefined,
+};
+
+test("pressing the button lets the link open LINE right away and copies alongside, whatever the clipboard does", async () => {
+  const handoff = await loadTypescript("lib/line-handoff.ts");
+  const expected = { resolves: ["copying", "done"], rejects: ["copying", "failed"], throws: ["copying", "failed"], never: ["copying"], missing: ["failed"] };
+  for (const [name, make] of Object.entries(clipboards)) {
+    const states = [];
+    let prevented = false;
+    let opened = 0;
+    handoff.pressLineButton({ preventDefault: () => { prevented = true; } }, make(), "訊息", (state) => states.push(state), () => { opened += 1; });
+    assert.equal(prevented, false, `${name}: the link is never held back, so a direct tap can still open the LINE app`);
+    assert.equal(opened, 1, name);
+    assert.ok(!states.includes("done"), `${name}: not "done" before the clipboard answers`);
+    await flush();
+    assert.deepEqual(JSON.parse(JSON.stringify(states)), expected[name], name);
+  }
+  // The 複製訊息 button on its own reports the same way.
+  const states = [];
+  handoff.startCopy(clipboards.rejects(), "訊息", (state) => states.push(state));
+  await flush();
+  assert.deepEqual(JSON.parse(JSON.stringify(states)), ["copying", "failed"]);
+});
+
+test("the hint says the message was copied only after the clipboard confirmed it", async () => {
+  const handoff = await loadTypescript("lib/line-handoff.ts");
+  for (const browser of ["mobile", "in-app", "line", "desktop"]) {
+    for (const copy of ["idle", "copying", "done", "failed"]) {
+      for (const opened of [false, true]) {
+        const hint = handoff.handoffHint(browser, copy, opened);
+        assert.equal(/已經複製好|已複製/.test(hint), copy === "done" && (opened || browser === "desktop"), `${browser} ${copy} ${opened}: ${hint}`);
+        if (copy === "failed") assert.match(hint, /手動選取/);
+      }
+    }
+  }
+  assert.match(handoff.handoffHint("mobile", "copying", true), /按「複製訊息」，再到 LINE 搜尋 ID @903ijdgr/, "while it is still copying, the way to do it by hand");
+  assert.match(handoff.IN_APP_TIP, /IG、FB 或 Threads/);
+  assert.doesNotMatch(handoff.IN_APP_TIP, /已經複製好/);
+});
+
+test("computers get the add-friend page (line.me chat links only reach LINE's homepage there); IG/FB/Threads get a note", async () => {
   const source = await read("app/line-handoff.tsx");
   assert.match(source, /const href = desktop \? ZOLA_LINE_URL : lineMessageUrl\(message\);/);
   assert.match(source, /\{\.\.\.\(desktop \? \{ target: "_blank", rel: "noreferrer" \} : \{\}\)\}/);
-  assert.match(source, /onClick=\{\(\) => \{ copyMessage\(\); setOpened\(true\); \}\}/, "pressing it also copies the message");
-  assert.match(source, /browser === "in-app"\n\s+\? <p className="line-handoff-tip" role="note">/);
-  assert.match(source, /搜尋 ID <b>\{ZOLA_LINE_ID\}<\/b>/);
+  assert.match(source, /onClick=\{\(event\) => pressLineButton\(event, clipboard\(\), message, setCopy, \(\) => setOpened\(true\)\)\}/);
+  assert.match(source, /onClick=\{\(\) => startCopy\(clipboard\(\), message, setCopy\)\}/);
+  assert.match(source, /\{handoffHint\(browser, copy, opened\)\}/);
+  assert.doesNotMatch(source, /setCopy\("done"\)|preventDefault|window\.location/, "only the clipboard's own answer sets done, and the link is never replaced by a script jump");
+  assert.match(source, /browser === "in-app" \? <p className="line-handoff-tip" role="note">\{IN_APP_TIP\}<\/p>/);
   const view = await read("app/account/account-view.tsx");
   assert.match(view, /return <LineHandoff label=\{label\} message=\{message\} primaryRef=\{primaryRef\} \/>;/, "every LINE request in 會員中心 uses it");
 });

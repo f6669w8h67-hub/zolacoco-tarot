@@ -9,7 +9,7 @@
 //   - the panel at the bottom follows the visitor: register, apply, or see the membership.
 import { accountStage, formatTaipeiDate } from "./account-state";
 import type { ClientMember } from "./member-client";
-import { TRIAL_LIMIT, trialRemaining } from "./visitor-trial";
+import { TRIAL_LIMIT, authHref, trialRemaining } from "./visitor-trial";
 
 export type MenuItem = { href: string; title: string; note: string; membersOnly?: boolean };
 export type MenuGroup = { label: string; items: MenuItem[] };
@@ -75,7 +75,6 @@ export type MenuPanel = { title: string; note: string; links: PanelLink[] };
 
 /** The box under the menu items. `here` is the page she is on, for coming back after signing in. */
 export function menuPanel(viewer: MenuViewer, here: string): MenuPanel {
-  const back = encodeURIComponent(!here || /^\/sign-(in|up)(\/|$)/.test(here) ? "/account" : here);
   switch (viewer.kind) {
     case "unknown":
       return { title: "會員中心", note: "查看妳的體驗次數與會員期限。", links: [{ href: "/account", label: "會員中心 →" }] };
@@ -83,7 +82,7 @@ export function menuPanel(viewer: MenuViewer, here: string): MenuPanel {
       return {
         title: "還沒有帳號嗎？",
         note: `免費註冊就能先體驗 ${TRIAL_LIMIT} 次塔羅抽牌、靈擺或星骰。`,
-        links: [{ href: "/sign-up", label: "免費註冊 →" }, { href: `/sign-in?redirect_url=${back}`, label: "登入" }],
+        links: [{ href: authHref("sign-up", here), label: "免費註冊 →" }, { href: authHref("sign-in", here), label: "登入" }],
       };
     case "trial":
       return {
