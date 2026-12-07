@@ -3,6 +3,7 @@
 import { useEffect, useRef } from "react";
 import { STORY_CSS, STORY_HTML } from "./story-content";
 import { mountStory } from "./story-engine";
+import { authHref } from "@/lib/visitor-trial";
 import { useTrial } from "../visitor-trial";
 
 /** The storybook at the top of the home page (Zola, 2026-11-20: 「取代首頁，舊內容接在後面」). It lives in a
@@ -27,7 +28,7 @@ export default function StoryHome() {
   useEffect(() => {
     const join = hostRef.current?.shadowRoot?.querySelector<HTMLAnchorElement>('[data-cta="join"]');
     if (!join) return;
-    if (mode === "signed-out") { join.textContent = "免費註冊，體驗 3 次"; join.href = "/sign-up"; }
+    if (mode === "signed-out") { join.textContent = "免費註冊，體驗 3 次"; join.href = authHref("sign-up", "/"); }
     else { join.textContent = "完整牌陣與工具 ↓"; join.href = mode === "member" ? "#draw" : "#trial"; }
   }, [mode]);
 

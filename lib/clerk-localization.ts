@@ -47,7 +47,8 @@ const siteWording: Strings = {
   formFieldLabel__emailAddress_username: "Email 或使用者名稱",
   formFieldInputPlaceholder__emailAddress: "輸入妳的 Email",
   formFieldInputPlaceholder__emailAddress_username: "輸入 Email 或使用者名稱",
-  formFieldInputPlaceholder__signUpPassword: "設定一組密碼",
+  // The length follows Clerk Dashboard → User & authentication → Password (8 since 2026-12-07; Clerk allows no less).
+  formFieldInputPlaceholder__signUpPassword: "設定密碼（至少 8 碼）",
   formFieldInputPlaceholder__username: "輸入使用者名稱",
   identityPreviewEditButton__emailAddress: "修改 Email",
   identityPreviewEditButton__identifier: "修改",
@@ -84,6 +85,8 @@ const siteWording: Strings = {
     form_param_type_invalid__phone_number: "請輸入有效的電話號碼。",
     form_param_value_invalid: "這一欄的內容不正確，請再確認一次。",
     form_password_compromised__sign_in: "這組密碼可能已經外洩。為了妳的帳號安全，請改用 Email 驗證碼登入，再重設密碼。",
+    form_password_length_too_short: "密碼至少要 8 碼。",
+    form_password_pwned: "這組密碼太常見，或曾經在外洩資料中出現過，請換一組比較不好猜的密碼。",
     form_password_matches_identifier: "密碼不能和 Email、電話號碼或使用者名稱相同，請換一組密碼。",
     form_email_address_blocked: "這個 Email 目前無法使用，請換一個 Email。",
     form_username_invalid_character: "使用者名稱含有不能使用的字元。",

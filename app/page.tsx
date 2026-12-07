@@ -16,8 +16,8 @@ import StoryHome from "./story/story-home";
 import { ZOLA_LINE_URL, lineMessageUrl } from "@/lib/contact";
 import { loadMemberProfile } from "@/lib/member-client";
 import { JournalTool } from "./journal/journal-tool";
-import { TrialLimitCard, TrialMeter, membershipApplyUrl, useTrial } from "./visitor-trial";
-import { TRIAL_FEATURES, TRIAL_LIMIT } from "@/lib/visitor-trial";
+import { TrialLimitCard, TrialMeter, membershipApplyHref, useTrial } from "./visitor-trial";
+import { TRIAL_FEATURES, TRIAL_LIMIT, authHref } from "@/lib/visitor-trial";
 import {
   QUESTION_LIMIT, SPREADS, TAROT_TOPICS, type SpreadId, cleanQuestion, consultMessage,
   memberExpiryLabel, recommendedSpread, relationshipLens, spreadAfterTopicChange, spreadForTopic, spreadsForTopic, tarotRecord,
@@ -252,6 +252,27 @@ export default function Home() {
     });
     return () => { active = false; };
   }, [trial.visitor]);
+
+  // Arriving with a #section (after sign-up: /#trial; from the menu: /#draw, /#explore, /#consult). The page
+  // only appears after the membership check, later than the browser's own jump, so jump here once it is
+  // on screen, and once more after the storybook above has settled, unless she has started scrolling.
+  useEffect(() => {
+    const id = decodeURIComponent(window.location.hash.slice(1));
+    if (!id) return;
+    let touched = false;
+    const stop = () => { touched = true; };
+    const go = () => { if (!touched) document.getElementById(id)?.scrollIntoView({ block: "start" }); };
+    window.addEventListener("wheel", stop, { once: true, passive: true });
+    window.addEventListener("touchstart", stop, { once: true, passive: true });
+    const frame = requestAnimationFrame(go);
+    const again = window.setTimeout(go, 600);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(again);
+      window.removeEventListener("wheel", stop);
+      window.removeEventListener("touchstart", stop);
+    };
+  }, []);
 
   useEffect(() => {
     const requestedTool = new URLSearchParams(window.location.search).get("tool");
@@ -586,7 +607,7 @@ export default function Home() {
               <div className="reading-actions">
                 <button className="flow-button secondary-flow" onClick={reset}>重新抽牌</button>
                 {trial.visitor
-                  ? <a className="flow-button secondary-flow" href={membershipApplyUrl} target="_blank" rel="noreferrer">加入會員就能保存紀錄</a>
+                  ? <Link className="flow-button secondary-flow" href={membershipApplyHref}>加入會員就能保存紀錄</Link>
                   : <button className="flow-button secondary-flow" onClick={saveTarotReading} disabled={tarotSaveState === "saved"}>{tarotSaveState === "saved" ? "已儲存" : tarotSaveState === "error" ? "存檔失敗，請再試一次" : "儲存這次抽牌"}</button>}
                 {trial.visitor
                   ? <a className="flow-button primary-flow" href="#trial">{trial.canPlay ? "繼續體驗：靈擺、星骰" : "看看怎麼成為會員"} <b>→</b></a>
@@ -634,8 +655,8 @@ export default function Home() {
               <b>牌面直覺練習室・七日塔羅內在筆記</b>
               <p>成為會員後，這裡可以練習自己讀牌、每天寫一則內在筆記；抽牌、靈擺、星骰也不再限制次數，並能保存紀錄。</p>
               {trial.mode === "signed-out"
-                ? <Link href="/sign-up">先免費註冊</Link>
-                : <a href={membershipApplyUrl} target="_blank" rel="noreferrer">申請成為會員</a>}
+                ? <Link href={authHref("sign-up", "/")}>先免費註冊</Link>
+                : <Link href={membershipApplyHref}>申請成為會員</Link>}
             </div>
           </div> : <>
           <p className="ex-group-label">在這裡就能練習</p>

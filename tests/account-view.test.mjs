@@ -30,7 +30,8 @@ function renderMember(overrides) {
 
 test("incomplete pending member is sent to the profile form, with no LINE request yet", () => {
   const html = renderMember({ line_id: null });
-  assert.match(html, /先補齊會員資料/);
+  assert.match(html, /<h1>申請成為會員<\/h1>/);
+  assert.match(html, /id="apply"/, "every 申請成為會員 on the site lands here (/account#apply)");
   assert.match(html, /href="#member-profile"/);
   assert.match(html, /<form/);
   assert.equal(html.includes("oaMessage"), false);
@@ -39,10 +40,12 @@ test("incomplete pending member is sent to the profile form, with no LINE reques
 
 test("complete pending member gets a prefilled LINE request and the profile is read-only", () => {
   const html = renderMember({});
-  assert.match(html, /接下來通知 Zola/);
+  assert.match(html, /最後一步：<br\/>傳 LINE 給 Zola/);
   assert.equal(html.includes("等待 Zola 開通"), false);
-  assert.match(html, /line\.me\/R\/oaMessage/);
+  assert.match(html, /href="https:\/\/line\.me\/R\/oaMessage\/@903ijdgr\/\?[^"]+">傳 LINE 申請會員<\/a>/, "same tab on a phone: LINE opens and the site stays put");
   assert.match(html, /複製訊息/);
+  assert.match(html, /%E3%80%90%E7%94%B3%E8%AB%8B%E6%9C%83%E5%93%A1%E3%80%91/, "the message starts with 【申請會員】");
+  assert.match(html, /member%40example\.com|member@example\.com/, "and carries the registered email");
   assert.equal(html.includes("<form"), false);
   assert.match(html, /編輯資料/);
 });
@@ -100,8 +103,9 @@ test("account problems are explained, never shown as 'not activated'", () => {
 
 test("signed-out visitors see how activation works and which spaces open", () => {
   const html = renderToStaticMarkup(jsxRuntime.jsx(view.SignedOutView, { signIn: jsxRuntime.jsx("button", { children: "Email 登入" }) }));
-  assert.match(html, /開通只要四步/);
-  assert.match(html, /href="\/sign-up"/);
+  assert.match(html, /成為會員只要四步/);
+  assert.match(html, /免費註冊後，馬上可以體驗 3 次/, "registering gives the free tries first; applying comes after");
+  assert.match(html, /href="\/sign-up\?redirect_url=%2Faccount"/);
   assert.match(html, /開通後開放/);
 });
 

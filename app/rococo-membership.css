@@ -171,6 +171,12 @@
   text-align: center;
 }
 .account-line-request .account-actions { margin-top: 0; }
+/* IG / FB browsers: a short note above the button (app/line-handoff.tsx) */
+.line-handoff-tip {
+  max-width: 470px; margin: 0 auto 16px; padding: 10px 14px;
+  border: 1px solid var(--mp-blue-line); border-radius: 14px; background: var(--mp-blue);
+  color: var(--mp-ink); font-size: 14px; line-height: 1.8; text-align: left;
+}
 .account-line-hint { max-width: 470px; margin: 14px auto 0; color: var(--mp-muted); font-size: 14px; line-height: 1.8; }
 .account-line-hint a { padding-block: 11px; color: var(--mp-title); text-decoration: underline; text-underline-offset: 3px; } /* inline link, hit area 44px */
 .account-message-preview { max-width: 470px; margin: 8px auto 0; color: var(--mp-muted); font-size: 14px; text-align: left; }

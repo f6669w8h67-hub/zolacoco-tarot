@@ -93,7 +93,9 @@ function lines(...parts: Array<string | false | null | undefined>) {
 // find the account (never the birthday), and the member reviews them before sending.
 export function activationRequestMessage(member: ClientMember) {
   return lines(
-    "Zola 好，我已經在 Zolacoco Tarot 註冊會員，想申請開通使用期限。",
+    // Starts with 申請會員 so Zola spots it in the chat list; her keyword auto-reply only answers the bare
+    // word, which is what someone typing in LINE (not coming from the site) sends.
+    "【申請會員】Zola 好，我已經在 Zolacoco Tarot 填好會員資料，想申請成為會員。",
     member.full_name?.trim() && `姓名：${member.full_name.trim()}`,
     member.line_id?.trim() && `LINE：${member.line_id.trim()}`,
     `註冊 Email：${member.email}`,

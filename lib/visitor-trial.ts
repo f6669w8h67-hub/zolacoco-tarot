@@ -28,6 +28,17 @@ export function isVisitorTrialPage(pathname: string) {
   return ["/", "/pendulum", "/astro-dice"].some((path) => pathname === path || (path !== "/" && pathname === `${path}/`));
 }
 
+/**
+ * 免費註冊 / 登入 links that come back to the page she was on (Zola 2026-12-07; ChatGPT review #69 B1: every
+ * entry, the menu and the member-only gate included). "/" means the homepage's trial block; the sign-in and
+ * sign-up pages themselves go to 會員中心 instead of back to themselves. Always a path on this site.
+ */
+export function authHref(kind: "sign-up" | "sign-in", pathname: string | null | undefined) {
+  const path = typeof pathname === "string" && pathname.startsWith("/") && !pathname.startsWith("//") ? pathname : "/";
+  const back = path === "/" ? "/#trial" : /^\/sign-(in|up)(\/|$)/.test(path) ? "/account" : path;
+  return `/${kind}?redirect_url=${encodeURIComponent(back)}`;
+}
+
 /** Who gets the three uses: a registered member Zola has not activated yet. Never expired or suspended. */
 export function hasTrialAccess(member: { role?: string; status?: string } | undefined | null) {
   return member?.role === "member" && member.status === "pending";

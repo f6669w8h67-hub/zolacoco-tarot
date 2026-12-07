@@ -109,7 +109,7 @@ test("the whole site loads its serif fonts once, from the root layout (owner: å…
   const layout = await read("app/layout.tsx");
   assert.match(fonts, /family=Cormorant\+Garamond:ital,wght@1,500;1,600&family=Noto\+Serif\+TC:wght@400;500;600;700;900&display=swap/);
   assert.match(fonts, /<link rel="stylesheet" href=\{PEARL_FONTS_HREF\} precedence="default" \/>/);
-  assert.match(layout, /<PearlFonts \/>\n    <SiteHeader \/>/);
+  assert.match(layout, /<PearlFonts \/>\n    <SiteHeader auth=\{authConfigured\} \/>/);
   assert.match(layout, /import "\.\/styles\/serif-all\.css";/);
   const serif = await read("app/styles/serif-all.css");
   assert.match(serif, /html body :is\(\*, #serif#serif#serif#serif\),[\s\S]*font-family: "Noto Serif TC", "Songti TC"/);

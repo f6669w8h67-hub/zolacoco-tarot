@@ -6,9 +6,9 @@ import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 
 import { isCoachingRoute, isPublicMembershipPage, isStudentRoute } from "@/lib/membership-access";
-import { ZOLA_LINE_URL, lineMessageUrl } from "@/lib/contact";
-import { MEMBERSHIP_KEYWORD, TRIAL_LIMIT, isVisitorTrialPage } from "@/lib/visitor-trial";
-import { TrialProvider } from "./visitor-trial";
+import { ZOLA_LINE_URL } from "@/lib/contact";
+import { TRIAL_LIMIT, authHref, isVisitorTrialPage } from "@/lib/visitor-trial";
+import { TrialProvider, membershipApplyHref } from "./visitor-trial";
 import "./styles/pearl-page.css";
 import MemberPrices from "./member-prices";
 
@@ -58,9 +58,9 @@ export default function MembershipGate({ children }: { children: React.ReactNode
   // them to register (free) before playing.
   if (!isSignedIn && isVisitorTrialPage(pathname)) return <TrialProvider mode="signed-out">{children}</TrialProvider>;
   if (!isSignedIn) {
-    return <AccessScreen tone="signed-out" eyebrow="zolacoco member" title="登入後，走進妳的占卜空間" message="使用 Email 登入或建立帳號；第一次申請後，請通知 Zola 為妳開通使用期限。">
+    return <AccessScreen tone="signed-out" eyebrow="zolacoco member" title="登入後，走進妳的占卜空間" message={`這裡是會員專屬空間。還沒有帳號的話，免費註冊後可以先體驗 ${TRIAL_LIMIT} 次塔羅抽牌、靈擺或星骰；想使用全部功能，再申請成為會員。`}>
       <SignInButton mode="modal"><button className="gate-primary" type="button">Email 登入</button></SignInButton>
-      <Link className="gate-secondary" href="/sign-up">第一次使用，建立帳號</Link>
+      <Link className="gate-secondary" href={authHref("sign-up", pathname)}>免費註冊，先體驗 {TRIAL_LIMIT} 次</Link>
     </AccessScreen>;
   }
   if (access.status === "allowed") return children;
@@ -69,7 +69,7 @@ export default function MembershipGate({ children }: { children: React.ReactNode
 
   const copyByStatus = {
     // Zola 2026-11-19: registering is not applying. Before applying, an account can play the trial.
-    pending: ["這裡是會員專屬空間", `開通前，可以先免費體驗 ${TRIAL_LIMIT} 次抽牌、靈擺或星骰；想成為會員，按「申請成為會員」就會打開 Zola 的官方 LINE。`],
+    pending: ["這裡是會員專屬空間", `開通前，可以先免費體驗 ${TRIAL_LIMIT} 次抽牌、靈擺或星骰。想使用這裡，按「申請成為會員」：填好資料後，按一下就能把申請傳到 Zola 的 LINE。`],
     suspended: ["目前使用權限已暫停", "妳的會員資料仍會保留。若需要恢復使用，請直接聯絡 Zola。"],
     expired: ["這次的使用期限已結束", "續約方案完成後，Zola 可以從後台替妳增加月份並立即恢復。"],
     error: ["暫時無法確認會員狀態", "請重新整理頁面；若持續出現，請聯絡 Zola 協助。"],
@@ -81,8 +81,7 @@ export default function MembershipGate({ children }: { children: React.ReactNode
   if (access.status === "pending") {
     return <AccessScreen tone="pending" eyebrow="member access" title={copy[0]} message={copy[1]} details={<MemberPrices />}>
       <Link className="gate-primary" href="/#trial">先免費體驗 {TRIAL_LIMIT} 次</Link>
-      <a className="gate-secondary" href={lineMessageUrl(MEMBERSHIP_KEYWORD)} target="_blank" rel="noreferrer">申請成為會員</a>
-      <Link className="gate-secondary" href="/account">查看會員資料</Link>
+      <Link className="gate-secondary" href={membershipApplyHref}>申請成為會員</Link>
     </AccessScreen>;
   }
   return <AccessScreen tone={access.status} eyebrow="member access" title={copy[0]} message={copy[1]}>

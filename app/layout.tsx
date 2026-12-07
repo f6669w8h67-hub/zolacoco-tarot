@@ -55,7 +55,7 @@ export default function RootLayout({
   const authConfigured = isClerkConfigured(process.env);
   const content = <>
     <PearlFonts />
-    <SiteHeader />
+    <SiteHeader auth={authConfigured} />
     {authConfigured ? (
       <MembershipGate>{children}</MembershipGate>
     ) : allowsMembershipPreview(process.env) ? (
