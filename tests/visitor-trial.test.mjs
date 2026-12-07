@@ -125,7 +125,7 @@ const gateMocks = (pathname, auth) => ({
   "next/navigation": { usePathname: () => pathname },
   "next/link": { default: ({ children, ...props }) => React.createElement("a", props, children) },
   "./styles/pearl-page.css": {},
-  "./visitor-trial": { TrialProvider: ({ mode, children }) => React.createElement("div", { "data-trial": mode }, children) },
+  "./visitor-trial": { TrialProvider: ({ mode, children }) => React.createElement("div", { "data-trial": mode }, children), membershipApplyHref: "/account#apply" },
   "./member-prices": { default: () => React.createElement("div", { className: "member-prices", "data-mock": "member-prices" }) },
 });
 
@@ -148,9 +148,11 @@ test("page gate: signed out on a trial page shows it (to register); an unactivat
   assert.doesNotMatch(html, /data-trial|PAGE_SENTINEL/, "signed in: waits for the member check first");
   const gate = await read("app/membership-gate.tsx");
   assert.match(gate, /if \(access\.status === "allowed"\) return children;\n[^\n]*\n  if \(access\.status === "pending" && isVisitorTrialPage\(pathname\)\) return <TrialProvider mode="account">/);
-  // Pending elsewhere: registering is not applying — play first, apply through LINE when ready.
-  assert.match(gate, /pending: \["這裡是會員專屬空間", `開通前，可以先免費體驗 \$\{TRIAL_LIMIT\} 次抽牌、靈擺或星骰；想成為會員，按「申請成為會員」就會打開 Zola 的官方 LINE。`\]/);
-  assert.match(gate, /<Link className="gate-primary" href="\/#trial">先免費體驗 \{TRIAL_LIMIT\} 次<\/Link>\n\s+<a className="gate-secondary" href=\{lineMessageUrl\(MEMBERSHIP_KEYWORD\)\}[^>]*>申請成為會員<\/a>/);
+  // Pending elsewhere: registering is not applying — play first; applying starts in 會員中心 (2026-12-07),
+  // where the profile is filled in and one button carries the whole application to LINE.
+  assert.match(gate, /pending: \["這裡是會員專屬空間", `開通前，可以先免費體驗 \$\{TRIAL_LIMIT\} 次抽牌、靈擺或星骰。想使用這裡，按「申請成為會員」：填好資料後，按一下就能把申請傳到 Zola 的 LINE。`\]/);
+  assert.match(gate, /<Link className="gate-primary" href="\/#trial">先免費體驗 \{TRIAL_LIMIT\} 次<\/Link>\n\s+<Link className="gate-secondary" href=\{membershipApplyHref\}>申請成為會員<\/Link>/);
+  assert.doesNotMatch(gate, /lineMessageUrl|MEMBERSHIP_KEYWORD/, "the gate no longer sends the bare keyword to LINE");
   assert.doesNotMatch(gate, /申請已收到/);
 });
 
@@ -158,6 +160,7 @@ const componentMocks = {
   "react/jsx-runtime": jsx,
   "react": React,
   "next/link": { default: ({ children, ...props }) => React.createElement("a", props, children) },
+  "next/navigation": { usePathname: () => "/" },
   "./styles/visitor-trial.css": {},
   "./member-prices": { default: () => React.createElement("div", { className: "member-prices", "data-mock": "member-prices" }) },
 };
@@ -169,8 +172,9 @@ test("members see nothing; signed out sees 免費註冊; the account's count com
   assert.equal(both((children) => children), "", "no provider = member");
   const signedOut = both((children) => React.createElement(ui.TrialProvider, { mode: "signed-out" }, children));
   assert.match(signedOut, /<h3 id="[^"]+">免費註冊，就能體驗 3 次<\/h3>/);
-  assert.match(signedOut, /<a class="trial-apply" href="\/sign-up">免費註冊<\/a>/);
-  assert.match(signedOut, /<a class="trial-sign-in" href="\/sign-in">已經有帳號？登入<\/a>/);
+  // After registering or signing in she comes back to where she was (the homepage's trial block here).
+  assert.match(signedOut, /<a class="trial-apply" href="\/sign-up\?redirect_url=%2F%23trial">免費註冊<\/a>/);
+  assert.match(signedOut, /<a class="trial-sign-in" href="\/sign-in\?redirect_url=%2F%23trial">已經有帳號？登入<\/a>/);
   assert.doesNotMatch(signedOut, /trial-meter/);
   const loading = both((children) => React.createElement(ui.TrialProvider, { mode: "account" }, children));
   assert.match(loading, /正在確認妳的體驗次數/, "nothing to play until the account's count is read");
@@ -185,14 +189,18 @@ test("members see nothing; signed out sees 免費註冊; the account's count com
     [403, { error: "TRIAL_NOT_AVAILABLE" }], [500, { error: "x" }], [401, null], [200, null], [200, { mode: "trial" }], [200, { mode: "none" }],
   ].map(([status, data]) => ui.spendOutcome(status, data)), [2, 0, Number.POSITIVE_INFINITY, "failed", "failed", "failed", "failed", "failed", "failed"]);
   assert.match(source0, /if \(outcome === "failed"\) setFailed\(true\); else setRemaining\(outcome\);\n\s+\}\)\n\s+\.catch\(\(\) => \{ setFailed\(true\); \}\);/, "network failure stops too");
-  assert.equal(ui.membershipApplyUrl, `https://line.me/R/oaMessage/${encodeURIComponent("@903ijdgr")}/?${encodeURIComponent("申請會員")}`);
+  assert.equal(ui.membershipApplyHref, "/account#apply");
+  assert.equal(ui.authHref("sign-up", "/"), "/sign-up?redirect_url=%2F%23trial");
+  assert.equal(ui.authHref("sign-up", null), "/sign-up?redirect_url=%2F%23trial");
+  assert.equal(ui.authHref("sign-in", "/pendulum"), "/sign-in?redirect_url=%2Fpendulum");
   const source = await read("app/visitor-trial.tsx");
   assert.match(source, /fetch\("\/api\/trial", \{ cache: "no-store" \}\)/);
   assert.match(source, /fetch\("\/api\/trial", \{ method: "POST", headers: \{ "content-type": "application\/json" \}, body: JSON\.stringify\(\{ feature \}\) \}\)/);
   assert.match(source, /canPlay: ready && !failed && left > 0/);
   assert.match(source, /抽牌、靈擺、星骰不再限制次數，也能保存紀錄；還有星盤探索、療癒室、直覺練習和七日內在筆記。/);
   assert.doesNotMatch(source, /全站|練習室|陪跑|localStorage/);
-  assert.match(source, /<a className="trial-apply" href=\{membershipApplyUrl\} target="_blank" rel="noreferrer">申請成為會員<\/a>/);
+  assert.match(source, /<Link className="trial-apply" href=\{membershipApplyHref\}>申請成為會員<\/Link>/);
+  assert.doesNotMatch(source, /line\.me|lineMessageUrl|target="_blank"/, "applying starts on the site, not with a jump to LINE");
 });
 
 test("each feature spends one use when it completes, and cannot start once none are left", async () => {
@@ -202,7 +210,7 @@ test("each feature spends one use when it completes, and cannot start once none 
   assert.match(home, /\{spreadCards\.length === 0 && !trial\.canPlay \? <TrialLimitCard \/>/);
   assert.match(home, /<h2 id="trial-title">我想玩玩看<\/h2>/);
   assert.match(home, /\? <a className="primary" href="#trial">我想玩玩看/);
-  assert.match(home, /trial\.visitor\n\s+\? <a className="flow-button secondary-flow" href=\{membershipApplyUrl\}[^>]*>加入會員就能保存紀錄<\/a>/, "visitors cannot save to the member archive");
+  assert.match(home, /trial\.visitor\n\s+\? <Link className="flow-button secondary-flow" href=\{membershipApplyHref\}>加入會員就能保存紀錄<\/Link>/, "visitors cannot save to the member archive");
   assert.match(home, /\{trial\.visitor \? <div className="visitor-locked">/, "直覺練習 and 七日筆記 stay member-only");
   assert.match(home, /if \(trial\.visitor\) return;\n    let active = true;\n    void loadMemberProfile/, "no member lookup for visitors");
 
@@ -212,14 +220,14 @@ test("each feature spends one use when it completes, and cannot start once none 
   assert.match(pendulum, /navigator\.vibrate\?\.\(18\);if\(trial\.visitor\)trial\.spend\("pendulum"\);recordUse\("pendulum"\);revealResult\(\)/);
   assert.match(pendulum, /:trial\.canPlay\?<button type="button" className="pv-start"[^]*?:<TrialLimitCard\/>\}/);
   // Saving is a member benefit on all three pages: visitors get the 申請 link and no record list.
-  assert.match(pendulum, /\{trial\.visitor\?<a className="pv-save" href=\{membershipApplyUrl\}[^>]*>加入會員就能保存紀錄<\/a>:<button type="button" className="pv-save"/);
+  assert.match(pendulum, /\{trial\.visitor\?<a className="pv-save" href=\{membershipApplyHref\}>加入會員就能保存紀錄<\/a>:<button type="button" className="pv-save"/);
   assert.match(pendulum, /\{!trial\.visitor&&<section className="pv-history" id="pendulum-records">/);
 
   const dice = await read("app/astro-dice/page.tsx");
   assert.match(dice, /if\(!question\.trim\(\)\|\|busyRef\.current\|\|!trial\.canPlay\)return;/);
   assert.match(dice, /navigator\.vibrate\?\.\(18\);if\(trial\.visitor\)trial\.spend\("astro-dice"\);/);
   assert.match(dice, /\{trial\.canPlay\|\|busy\?<button type="button" className="ad2-cast"[^]*?:<TrialLimitCard\/>\}/);
-  assert.match(dice, /\{trial\.visitor\?<a className="ad2-save" href=\{membershipApplyUrl\}[^>]*>加入會員就能保存紀錄<\/a>:<button type="button" className="ad2-save"/);
+  assert.match(dice, /\{trial\.visitor\?<a className="ad2-save" href=\{membershipApplyHref\}>加入會員就能保存紀錄<\/a>:<button type="button" className="ad2-save"/);
   assert.match(dice, /\{!trial\.visitor&&<details className="ad2-fold" id="astro-records"/);
 
   for (const [name, source] of [["home", home], ["pendulum", pendulum], ["dice", dice]]) {
@@ -233,7 +241,7 @@ test("signed out is asked to register; the account page and Zola's admin show th
   assert.match(home, /<b>免費註冊，就能體驗 \{TRIAL_LIMIT\} 次<\/b>/);
   assert.match(home, /\{trial\.mode === "signed-out" \? "用 Email 免費註冊後，" : ""\}下面三種體驗合計可以玩/);
   assert.match(home, /\{trial\.canPlay \|\| trial\.mode === "signed-out" \? <div className="visitor-trial-grid">/, "signed out still sees what there is to try");
-  assert.match(home, /\{trial\.mode === "signed-out"\n\s+\? <Link href="\/sign-up">先免費註冊<\/Link>/);
+  assert.match(home, /\{trial\.mode === "signed-out"\n\s+\? <Link href=\{authHref\("sign-up", "\/"\)\}>先免費註冊<\/Link>\n\s+: <Link href=\{membershipApplyHref\}>申請成為會員<\/Link>\}/);
   assert.doesNotMatch(home, /不用註冊/);
   const account = await read("app/account/account-view.tsx");
   assert.match(account, /function TrialInvite\(\{ member \}: \{ member: ClientMember \}\) \{\n  const left = trialRemaining\(member\.trial_used \?\? 0\);/);

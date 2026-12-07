@@ -43,7 +43,7 @@ test("the price list shows every price, the gift and its 14 days, and never a pl
 test("it sits beside every 申請成為會員: trial used up, the waiting screen, 會員中心 while waiting", async () => {
   const trial = await read("app/visitor-trial.tsx");
   const card = trial.slice(trial.indexOf("export function TrialLimitCard"));
-  assert.match(card, /\{trial\.failed \? null : <MemberPrices \/>\}\s*<a className="trial-apply"/, "before the apply button, not when the count failed");
+  assert.match(card, /\{trial\.failed \? null : <MemberPrices \/>\}\s*<Link className="trial-apply" href=\{membershipApplyHref\}>/, "before the apply button, not when the count failed");
 
   const gate = await read("app/membership-gate.tsx");
   assert.match(gate, /tone="pending"[^>]*details=\{<MemberPrices \/>\}/);

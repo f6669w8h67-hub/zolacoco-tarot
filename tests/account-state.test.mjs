@@ -79,7 +79,8 @@ test("LINE messages carry what Zola needs and never the birthday", () => {
 test("LINE link opens the official account chat with the message typed in", () => {
   const url = new URL(lineMessageUrl("你好\n姓名：A&B"));
   assert.equal(url.origin, "https://line.me");
-  assert.match(url.pathname, /^\/R\/oaMessage\/%40[^/]+\/$/);
+  // The ID as LINE documents it, "@" included (encoded as %40 it was a suspect in the 2026-12-07 test run).
+  assert.match(url.pathname, /^\/R\/oaMessage\/@903ijdgr\/$/);
   assert.equal(decodeURIComponent(url.search.slice(1)), "你好\n姓名：A&B");
 });
 

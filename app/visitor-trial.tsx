@@ -1,10 +1,10 @@
 "use client";
 
 import Link from "next/link";
+import { usePathname } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useId, useState } from "react";
 
-import { lineMessageUrl } from "@/lib/contact";
-import { MEMBERSHIP_KEYWORD, TRIAL_LIMIT, type TrialFeature } from "@/lib/visitor-trial";
+import { TRIAL_LIMIT, type TrialFeature } from "@/lib/visitor-trial";
 import MemberPrices from "./member-prices";
 import "./styles/visitor-trial.css";
 
@@ -35,8 +35,18 @@ export function useTrial() {
   return useContext(TrialContext);
 }
 
-/** Opens Zola's LINE with the keyword typed in; her auto-reply explains how to apply. */
-export const membershipApplyUrl = lineMessageUrl(MEMBERSHIP_KEYWORD);
+/**
+ * Every 「申請成為會員」 on the site goes to 會員中心 first (2026-12-07). There the member fills in her
+ * name, LINE and birthday, then one button opens LINE with the whole application typed in, so she goes
+ * to LINE once instead of LINE → site → LINE (the keyword auto-reply sends people back to the site).
+ */
+export const membershipApplyHref = "/account#apply";
+
+/** Sign-up / sign-in that come back to the page she was on (the homepage's trial block on "/"). */
+export function authHref(kind: "sign-up" | "sign-in", pathname: string | null) {
+  const back = !pathname || pathname === "/" ? "/#trial" : pathname;
+  return `/${kind}?redirect_url=${encodeURIComponent(back)}`;
+}
 
 type TrialResponse = { mode?: unknown; remaining?: unknown };
 
@@ -120,6 +130,7 @@ export function TrialMeter({ className = "" }: { className?: string }) {
  */
 export function TrialLimitCard({ className = "" }: { className?: string }) {
   const trial = useTrial();
+  const pathname = usePathname();
   // The homepage can show this card twice (我想玩玩看 and the draw), so each gets its own title id.
   const titleId = useId();
   if (!trial.visitor) return null;
@@ -130,8 +141,8 @@ export function TrialLimitCard({ className = "" }: { className?: string }) {
       <p className="eyebrow">FREE TRIAL</p>
       <h3 id={titleId}>免費註冊，就能體驗 {TRIAL_LIMIT} 次</h3>
       <p>用 Email 建立帳號（免費），註冊完馬上就能玩，不用等開通：塔羅抽牌、靈擺、星骰合計 {TRIAL_LIMIT} 次。</p>
-      <Link className="trial-apply" href="/sign-up">免費註冊</Link>
-      <Link className="trial-sign-in" href="/sign-in">已經有帳號？登入</Link>
+      <Link className="trial-apply" href={authHref("sign-up", pathname)}>免費註冊</Link>
+      <Link className="trial-sign-in" href={authHref("sign-in", pathname)}>已經有帳號？登入</Link>
     </section>;
   }
   return <section className={`trial-limit ${className}`} aria-labelledby={titleId}>
@@ -142,8 +153,7 @@ export function TrialLimitCard({ className = "" }: { className?: string }) {
       ? "請重新整理頁面再試一次；如果一直出現，可以到 LINE 告訴 Zola。"
       : "喜歡這樣的陪伴，就申請成為 Zolacoco 會員：抽牌、靈擺、星骰不再限制次數，也能保存紀錄；還有星盤探索、療癒室、直覺練習和七日內在筆記。"}</p>
     {trial.failed ? null : <MemberPrices />}
-    <a className="trial-apply" href={membershipApplyUrl} target="_blank" rel="noreferrer">申請成為會員</a>
-    <small>會打開 Zola 的官方 LINE，送出「{MEMBERSHIP_KEYWORD}」就會收到申請方式。</small>
-    <Link className="trial-sign-in" href="/account">查看我的會員資料</Link>
+    <Link className="trial-apply" href={membershipApplyHref}>申請成為會員</Link>
+    <small>會先到會員中心：填好姓名、LINE 名稱和生日，再按一下，申請就會帶進 Zola 的 LINE。</small>
   </section>;
 }

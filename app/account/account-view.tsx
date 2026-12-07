@@ -22,9 +22,9 @@ import {
   taipeiDate,
   validateProfileInput,
 } from "@/lib/account-state";
-import { ZOLA_LINE_URL, lineMessageUrl } from "@/lib/contact";
 import { TRIAL_LIMIT, trialRemaining } from "@/lib/visitor-trial";
 import type { ClientMember, MemberLoadFailure } from "@/lib/member-client";
+import LineHandoff from "../line-handoff";
 import MemberPrices from "../member-prices";
 
 export type SaveProfile = (input: ProfileInput) => Promise<{ ok: true } | { ok: false; message: string }>;
@@ -76,8 +76,8 @@ function Title({ text }: { text: string }) {
   return <h1>{parts.map((part, index) => <Fragment key={index}>{index > 0 ? <br /> : null}{part}</Fragment>)}</h1>;
 }
 
-function Hero({ status, statusClass, title, children }: { status: string; statusClass: string; title: string; children: ReactNode }) {
-  return <section className="account-hero">
+function Hero({ id, status, statusClass, title, children }: { id?: string; status: string; statusClass: string; title: string; children: ReactNode }) {
+  return <section className="account-hero" id={id}>
     <p className="eyebrow">zolacoco member</p>
     <span className={`account-status ${statusClass}`}><i aria-hidden="true" />{status}</span>
     <Title text={title} />
@@ -85,32 +85,9 @@ function Hero({ status, statusClass, title, children }: { status: string; status
   </section>;
 }
 
-/** Opens LINE with the message typed in; the member still presses send. Copy is the fallback. */
+/** Opens LINE with the message typed in (copied too, as the fallback); the member still presses send. */
 function LineRequest({ label, message, primaryRef }: { label: string; message: string; primaryRef?: React.Ref<HTMLAnchorElement> }) {
-  const [copy, setCopy] = useState<"idle" | "done" | "failed">("idle");
-  async function copyMessage() {
-    try {
-      await navigator.clipboard.writeText(message);
-      setCopy("done");
-    } catch {
-      setCopy("failed");
-    }
-  }
-  return <div className="account-line-request">
-    <div className="account-actions">
-      <a ref={primaryRef} className="account-primary" href={lineMessageUrl(message)} target="_blank" rel="noreferrer">{label}</a>
-      <button className="account-secondary" type="button" onClick={() => void copyMessage()}>{copy === "done" ? "已複製訊息" : "複製訊息"}</button>
-    </div>
-    <p className="account-line-hint" aria-live="polite">
-      {copy === "failed"
-        ? "這個瀏覽器無法自動複製，請展開下方訊息後手動選取。"
-        : <>會開啟 Zola 的官方 LINE 並嘗試帶入訊息，確認內容後再按送出。若沒有自動帶入，或電腦沒有 LINE，可以先複製訊息，再到 <a href={ZOLA_LINE_URL} target="_blank" rel="noreferrer">Zola 的官方 LINE</a> 貼上。</>}
-    </p>
-    <details className="account-message-preview" open={copy === "failed" || undefined}>
-      <summary>查看要傳給 Zola 的訊息</summary>
-      <pre>{message}</pre>
-    </details>
-  </div>;
+  return <LineHandoff label={label} message={message} primaryRef={primaryRef} />;
 }
 
 /** 免費體驗: before Zola activates the account, three uses of 抽牌、靈擺、星骰 (lib/visitor-trial.ts). */
@@ -125,13 +102,13 @@ function TrialInvite({ member }: { member: ClientMember }) {
 
 function JourneySteps({ profileDone, signedIn }: { profileDone: boolean; signedIn: boolean }) {
   const steps = [
-    { title: "建立帳號", note: "用 Email 註冊並完成驗證", done: signedIn },
-    { title: "補齊會員資料", note: "姓名、LINE 名稱與生日", done: signedIn && profileDone },
-    { title: "傳 LINE 通知 Zola", note: "訊息會自動帶入", done: false },
-    { title: "Zola 開通期限", note: "開通期間全站開放", done: false },
+    { title: "免費註冊", note: "用 Email 建立帳號，先體驗 3 次", done: signedIn },
+    { title: "填會員資料", note: "姓名、LINE 名稱與生日", done: signedIn && profileDone },
+    { title: "傳 LINE 申請", note: "按一下，訊息會自動帶入", done: false },
+    { title: "Zola 確認後開通", note: "開通期間全站開放", done: false },
   ];
   const current = signedIn ? steps.findIndex((step) => !step.done) : -1;
-  return <ol className="account-steps" aria-label="開通流程">
+  return <ol className="account-steps" aria-label="成為會員的步驟">
     {steps.map((step, index) => <li key={step.title} className={step.done ? "done" : index === current ? "current" : undefined} aria-current={index === current ? "step" : undefined}>
       <span className="account-step-mark" aria-hidden="true">{step.done ? "✓" : index + 1}</span>
       <b>{step.title}</b>
@@ -166,12 +143,12 @@ export function AccountLoadingView() {
 
 export function SignedOutView({ signIn }: { signIn: ReactNode }) {
   return <main className="account-page pearl-page">
-    <Hero status="尚未登入" statusClass="status-signed-out" title={"一個帳號，\n開啟完整探索空間"}>
-      <p className="account-lead">第一次註冊後會先等待 Zola 開通；開通期間內，塔羅、靈擺、星骰、療癒小房間與星盤探索會全部開放。</p>
-      <div className="account-actions">{signIn}<Link className="account-secondary" href="/sign-up">建立新帳號</Link></div>
+    <Hero id="apply" status="尚未登入" statusClass="status-signed-out" title={"一個帳號，\n開啟完整探索空間"}>
+      <p className="account-lead">免費註冊後，馬上可以體驗 {TRIAL_LIMIT} 次塔羅抽牌、靈擺或星骰；想使用全部功能，再回到這裡申請成為會員，Zola 確認後就會開通。</p>
+      <div className="account-actions">{signIn}<Link className="account-secondary" href="/sign-up?redirect_url=%2Faccount">免費註冊</Link></div>
     </Hero>
     <section className="account-journey" aria-labelledby="account-journey-title">
-      <h2 id="account-journey-title">開通只要四步</h2>
+      <h2 id="account-journey-title">成為會員只要四步</h2>
       <JourneySteps profileDone={false} signedIn={false} />
     </section>
     <MemberSpaces locked />
@@ -274,7 +251,7 @@ function ProfileCard({ member, stage, now, onSave, onSaved, signOut }: {
     setSaving(false);
     if (!result.ok) { setNotice({ tone: "error", text: result.message }); return; }
     setEditing(false);
-    setNotice({ tone: "ok", text: stage.startsWith("pending") ? "會員資料已儲存。下一步，請傳 LINE 通知 Zola 開通。" : "會員資料已儲存。" });
+    setNotice({ tone: "ok", text: stage.startsWith("pending") ? "會員資料已儲存。最後一步：按上方的「傳 LINE 申請會員」。" : "會員資料已儲存。" });
     onSaved();
   }
 
@@ -350,9 +327,9 @@ export function MemberAccountView({ member, now, onSave, signOut }: {
       </>;
       break;
     case "pending-incomplete":
-      title = "先補齊會員資料";
+      title = "申請成為會員";
       heroBody = <>
-        <p className="account-lead">填好姓名、LINE 名稱與生日後，再傳 LINE 通知 Zola，Zola 確認後會為妳開通使用期限。</p>
+        <p className="account-lead">只要兩步：先在下方填好姓名、LINE 名稱與生日，再按一下傳 LINE 給 Zola（訊息會自動帶入）。Zola 確認方案後，就會為妳開通。</p>
         <div className="account-actions"><a className="account-primary" href="#member-profile">填寫會員資料</a></div>
         <TrialInvite member={member} />
         <MemberPrices />
@@ -360,10 +337,10 @@ export function MemberAccountView({ member, now, onSave, signOut }: {
       </>;
       break;
     case "pending-ready":
-      title = "資料已完成，\n接下來通知 Zola";
+      title = "最後一步：\n傳 LINE 給 Zola";
       heroBody = <>
-        <p className="account-lead">傳一則 LINE 給 Zola，確認後會為妳開通使用期限。如果已經傳過了，請等 Zola 回覆；開通後回到這一頁就會看到期限。</p>
-        <LineRequest label="傳 LINE 通知 Zola" message={activationRequestMessage(member)} primaryRef={lineCta} />
+        <p className="account-lead">按下按鈕會打開 LINE，申請訊息已經寫好（含姓名和註冊 Email），送出就完成。已經傳過的話，等 Zola 回覆就好；開通後，這一頁會顯示使用期限。</p>
+        <LineRequest label="傳 LINE 申請會員" message={activationRequestMessage(member)} primaryRef={lineCta} />
         <TrialInvite member={member} />
         <MemberPrices />
         <JourneySteps profileDone signedIn />
@@ -410,7 +387,7 @@ export function MemberAccountView({ member, now, onSave, signOut }: {
   // 七日陪跑筆記: members Zola marked 陪跑中 (and Zola); also independent of VIP months.
   const coaching = stage === "admin" || (member.is_coaching === true && stage !== "suspended");
   return <main className="account-page pearl-page">
-    <div ref={hero} className="account-hero-anchor">
+    <div ref={hero} className="account-hero-anchor" id="apply">
       <Hero status={stage === "expiring" && remainingDays === 0 ? "今天到期" : statusLabels[stage]} statusClass={statusClass} title={title}>{heroBody}</Hero>
     </div>
     {student ? <Link className="account-records-link account-student-link" href="/practice"><b>學員練習室</b><small>先看畫面、寫下自己的解讀，Zola 會在這裡回覆妳</small><span aria-hidden="true">→</span></Link> : null}

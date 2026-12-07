@@ -60,7 +60,7 @@ test("the two pending stages read differently, and neither says she is already w
   const incomplete = member({ line_id: null });
   const ready = member({});
   assert.match(incomplete, /填寫會員資料/);
-  assert.match(ready, /傳 LINE 通知 Zola/);
+  assert.match(ready, /傳 LINE 申請會員/);
   for (const html of [incomplete, ready]) {
     assert.equal(html.includes("等待 Zola 開通"), false);
     assert.equal(html.includes("已取得使用權限"), false);
@@ -82,7 +82,7 @@ test("six member spaces with gold line icons; locked ones keep words and a lock,
 
 test("the LINE request sits in its own card and still offers copy and the written-out message", () => {
   const html = member({});
-  assert.match(html, /<div class="account-line-request"><div class="account-actions"><a [^>]*class="account-primary" href="https:\/\/line\.me\/R\/oaMessage/);
+  assert.match(html, /<div class="account-line-request" data-line-browser="mobile"><div class="account-actions"><a [^>]*class="account-primary" href="https:\/\/line\.me\/R\/oaMessage/);
   assert.match(html, /複製訊息/);
   assert.match(html, /<details class="account-message-preview"/);
 });
@@ -152,7 +152,7 @@ test("the gate card renders as a pearl arch with a shell, title, words and two c
     "next/navigation": { usePathname: () => "/healing-room" },
     "next/link": { default: ({ href, children, ...rest }) => jsxRuntime.jsx("a", { href, ...rest, children }) },
     "./styles/pearl-page.css": {},
-    "./visitor-trial": { TrialProvider: ({ children }) => children },
+    "./visitor-trial": { TrialProvider: ({ children }) => children, membershipApplyHref: "/account#apply" },
     "./member-prices": { default: () => jsxRuntime.jsx("div", { className: "member-prices", "data-mock": "member-prices" }) },
   } });
   const html = renderToStaticMarkup(jsxRuntime.jsx(mod.default, { children: "VIP_SENTINEL" }));
@@ -160,7 +160,8 @@ test("the gate card renders as a pearl arch with a shell, title, words and two c
   assert.match(html, /<main class="membership-gate pearl-page gate-signed-out"><section><span class="membership-gate-mark" aria-hidden="true"><svg/);
   assert.match(html, /<h1>登入後，走進妳的占卜空間<\/h1>/);
   assert.match(html, /class="gate-primary" type="button">Email 登入</);
-  assert.match(html, /href="\/sign-up" class="gate-secondary">第一次使用，建立帳號</);
+  assert.match(html, /href="\/sign-up" class="gate-secondary">免費註冊，先體驗 3 次</);
+  assert.match(html, /免費註冊後可以先體驗 3 次塔羅抽牌、靈擺或星骰；想使用全部功能，再申請成為會員/, "the order a newcomer goes through");
   const loading = renderToStaticMarkup(jsxRuntime.jsx(mod.AccessScreen, { tone: "loading", eyebrow: "member access", title: "正在確認使用權限…", message: "請稍候，正在讀取妳的會員狀態。" }));
   assert.match(loading, /aria-busy="true"/);
   assert.match(loading, /class="pearl-loading"/);

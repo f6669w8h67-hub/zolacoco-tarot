@@ -1,0 +1,15 @@
+/* 全部功能 menu additions (2026-12-07): the 會員 tag on member-only items, and the panel's links. */
+.global-menu-groups a b { display: inline-flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+.global-menu-tag {
+  padding: 1px 8px;
+  border: 1px solid #f0d6e2;
+  border-radius: 999px;
+  background: #fff8fb;
+  color: #843450;
+  font-size: 11px;
+  font-style: normal;
+  font-weight: 600;
+  line-height: 1.6;
+  letter-spacing: .04em;
+}
+.global-account-links { display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; }

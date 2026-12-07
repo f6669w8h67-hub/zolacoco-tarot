@@ -1,3 +1,4 @@
+import { existsSync } from "node:fs";
 import { readFile } from "node:fs/promises";
 import { resolve, dirname } from "node:path";
 import vm from "node:vm";
@@ -30,7 +31,8 @@ export async function loadTypescript(file, { env = {}, mocks = {} } = {}) {
       }
       if (!specifier.startsWith(".") && !specifier.startsWith("@/")) throw new Error(`Unmocked import: ${specifier}`);
       let next = specifier.startsWith("@/") ? resolve(root, specifier.slice(2)) : resolve(dirname(path), specifier);
-      if (!/\.[cm]?[jt]sx?$/.test(next)) next += ".ts";
+      // Extensionless imports are .ts files, or components (.tsx) such as app/line-handoff.tsx.
+      if (!/\.[cm]?[jt]sx?$/.test(next)) next += existsSync(`${next}.ts`) ? ".ts" : ".tsx";
       return load(next);
     });
     return sourceModule;

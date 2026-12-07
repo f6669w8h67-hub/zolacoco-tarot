@@ -5,7 +5,7 @@ import { useEffect, useMemo, useRef, useState, type CSSProperties, type PointerE
 import "../styles/pearl-page.css";
 import "./pendulum-v1.css";
 import { choicesFromQuestion, questionQuality } from "./question-quality";
-import { TrialLimitCard, TrialMeter, membershipApplyUrl, useTrial } from "../visitor-trial";
+import { TrialLimitCard, TrialMeter, membershipApplyHref, useTrial } from "../visitor-trial";
 import { recordUse } from "../member-usage-client";
 
 type Result = "yes" | "no" | "unclear";
@@ -502,7 +502,7 @@ export default function PendulumPage(){
           <textarea id="pendulum-note" maxLength={500} value={note} disabled={savedId!==null} onChange={event=>setNote(event.target.value)} placeholder="看到這個答案時，我第一個浮現的感受是……"/>
           <div className="result-actions">
             <button type="button" onClick={()=>reset(false)}>清除並重問</button>
-            {trial.visitor?<a className="pv-save" href={membershipApplyUrl} target="_blank" rel="noreferrer">加入會員就能保存紀錄</a>:<button type="button" className="pv-save" disabled={savedId!==null} onClick={save}>{savedId!==null?"已儲存":"儲存結果與感受"}</button>}
+            {trial.visitor?<a className="pv-save" href={membershipApplyHref}>加入會員就能保存紀錄</a>:<button type="button" className="pv-save" disabled={savedId!==null} onClick={save}>{savedId!==null?"已儲存":"儲存結果與感受"}</button>}
           </div>
           {savedId!==null&&<div className="pv-saved" role="status"><p>這次的靈擺結果已保存 ✨</p><button type="button" onClick={viewRecord}>查看我的靈擺紀錄</button></div>}
           {saveError&&<p className="pv-save-error" role="alert">目前未能儲存，請確認瀏覽器允許網站儲存資料；妳寫的內容都還在。</p>}
