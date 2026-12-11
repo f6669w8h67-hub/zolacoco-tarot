@@ -1,10 +1,12 @@
 User-agent: *
-Allow: /
 Disallow: /api/
 Disallow: /zola-admin
 Disallow: /admin
 Disallow: /account
 Disallow: /sign-in
 Disallow: /sign-up
+Disallow: /practice
+Disallow: /journal
+Allow: /
 
 Sitemap: https://zolacoco.com/sitemap.xml

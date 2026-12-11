@@ -90,6 +90,19 @@ const publicDocuments = new Map<string, string>([
   ["/tarot-test/reunion", "/zola-tarot/page-reunion.html"],
   ["/tarot-test/dating", "/zola-tarot/page-dating.html"],
   ["/services", "/zola-tarot/page-services.html"],
+  ["/tarot-test/silence", "/zola-tarot/page-silence.html"],
+  ["/tarot-test/new-love", "/zola-tarot/page-new-love.html"],
+  ["/tarot-test/guide/major", "/zola-tarot/page-guide-major.html"],
+  ["/tarot-test/guide/wands", "/zola-tarot/page-guide-wands.html"],
+  ["/tarot-test/guide/cups", "/zola-tarot/page-guide-cups.html"],
+  ["/tarot-test/guide/swords", "/zola-tarot/page-guide-swords.html"],
+  ["/tarot-test/guide/pentacles", "/zola-tarot/page-guide-pentacles.html"],
+  ["/tarot-test/guide", "/zola-tarot/page-guide.html"],
+  ["/tarot-test/notes/signs-of-interest", "/zola-tarot/page-signs-of-interest.html"],
+  ["/tarot-test/notes/talk-about-dating", "/zola-tarot/page-talk-about-dating.html"],
+  ["/tarot-test/notes/before-reunion", "/zola-tarot/page-before-reunion.html"],
+  ["/tarot-test/notes", "/zola-tarot/page-notes.html"],
+  ["/tarot-test/daily", "/zola-tarot/page-daily.html"],
 ]);
 
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
