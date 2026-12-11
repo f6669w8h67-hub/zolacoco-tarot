@@ -80,7 +80,7 @@ function HeaderView({ viewer, onOpen }: { viewer: MenuViewer; onOpen?: () => voi
   const panel = menuPanel(viewer, pathname);
 
   return <header className={`global-site-header ${open ? "menu-is-open" : ""}`} ref={headerRef}>
-    <Link className="global-brand" href="/" aria-label="回到 Zolacoco Tarot 首頁">ZOLACOCO <span>TAROT</span></Link>
+    <a className="global-brand" href="/" aria-label="回到 Zolacoco Tarot 首頁">ZOLACOCO <span>TAROT</span></a>
     <div className="global-header-actions">
       <button className="global-menu-trigger" type="button" aria-expanded={open} aria-controls="global-function-menu" onClick={toggle}>
         <span>全部功能</span><i aria-hidden="true">⌄</i>
@@ -92,6 +92,10 @@ function HeaderView({ viewer, onOpen }: { viewer: MenuViewer; onOpen?: () => voi
     </div>
     <div className="global-function-menu" id="global-function-menu" hidden={!open}>
       <div className="global-menu-heading"><div><small>ZOLACOCO GUIDE</small><h2>今天，想走進哪一個空間？</h2></div><button type="button" onClick={() => setOpen(false)} aria-label="關閉功能選單">×</button></div>
+      <div className="global-account-links">
+        <a href="/tarot-test">免費塔羅測驗</a>
+        <a href="/services">一對一諮詢與陪跑</a>
+      </div>
       <div className="global-menu-groups">
         {MENU_GROUPS.map((group) => <section key={group.label}><h3>{group.label}</h3>{group.items.map((item) => <Link href={item.href} key={item.title} onClick={() => setOpen(false)}>
           <span>
