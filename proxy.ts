@@ -81,7 +81,34 @@ const handler = configured ? clerkMiddleware(async (clerkAuth, request) => {
   signUpUrl: "/sign-up",
 }) : null;
 
+// Standalone documents contain no account data. Only these exact paths can
+// reach these files. Member tools, RSC requests and APIs retain the existing gate.
+const publicDocuments = new Map<string, string>([
+  ["/", "/zola-tarot/page-home.html"],
+  ["/tarot-test", "/zola-tarot/page-tarot.html"],
+  ["/tarot-test/feelings", "/zola-tarot/page-feelings.html"],
+  ["/tarot-test/reunion", "/zola-tarot/page-reunion.html"],
+  ["/tarot-test/dating", "/zola-tarot/page-dating.html"],
+  ["/services", "/zola-tarot/page-services.html"],
+]);
+
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
+  if (request.method === "GET" || request.method === "HEAD") {
+    const { pathname, searchParams } = request.nextUrl;
+    if (pathname === "/robots.txt" || pathname === "/sitemap.xml" || pathname === "/zola-tarot/OFL.txt") {
+      return NextResponse.next();
+    }
+    const documentPath = publicDocuments.get(pathname);
+    const originalApp = pathname === "/" && (
+      searchParams.has("member") || searchParams.has("tool") ||
+      searchParams.has("_rsc") || request.headers.has("rsc") ||
+      [...searchParams.keys()].some(key => key.startsWith("__clerk"))
+    );
+    if (documentPath && !originalApp) {
+      const destination = new URL(documentPath, request.url);
+      return NextResponse.rewrite(destination);
+    }
+  }
   if (!handler) {
     if (isPublicMembershipPage(request.nextUrl.pathname) || isStudentPage(request.nextUrl.pathname) || isCoachingPage(request.nextUrl.pathname)) return NextResponse.next();
     if (allowsMembershipPreview(process.env) && !isMembershipServiceRoute(request.nextUrl.pathname)) {
