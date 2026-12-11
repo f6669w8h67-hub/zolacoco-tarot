@@ -100,3 +100,133 @@ document.addEventListener('click',e=>{
   catch(e){if(e.name!=='AbortError')hint.textContent='這裡無法開啟分享選單，請長按圖片儲存或下載 JPG。'}
  });
 })();
+
+;(() => {
+  const get = (name, scope='localStorage') => {try {return window[scope].getItem(name)} catch {return null}};
+  const set = (name, value, scope='localStorage') => {try {window[scope].setItem(name,value);return true} catch {return false}};
+  const tierButtons = document.querySelectorAll('.textsize button');
+  const sizes = ['small','medium','large'];
+  function setSize(index) {
+    document.documentElement.style.fontSize=['94%','100%','116%'][index];
+    tierButtons.forEach((b,i)=>b.setAttribute('aria-pressed',i===index?'true':'false'));
+  }
+  const index = sizes.indexOf(get('zolacoco-font-tier'));
+  setSize(index<0?1:index);
+  tierButtons.forEach((b,i)=>b.addEventListener('click',()=>{
+    setSize(i);
+    set('zolacoco-font-tier',sizes[i]);
+  }));
+  // Only coarse categories are counted. No query strings, card choices, URLs or account data.
+  const ctrl = $('#tracking-choice');
+  const dnt = navigator.doNotTrack==='1'||navigator.globalPrivacyControl;
+  let enabled = !dnt && get('zola-no-stats')!=='yes';
+  function control() {
+    ctrl.textContent=dnt?'已依瀏覽器偏好關閉統計':enabled?'關閉使用統計':'開啟使用統計';
+    ctrl.disabled=!!dnt;
+  }
+  ctrl.addEventListener('click',()=>{
+    enabled=!enabled;
+    const saved=set('zola-no-stats',enabled?'no':'yes');
+    control();
+    if(!saved)ctrl.textContent+='（僅此頁有效）';
+  });
+  control();
+  const originKey='zolacoco-entry';
+  let source='other';
+  try {
+    const ref = document.referrer ? new URL(document.referrer) : null;
+    if (ref && /^(www\.)?google\.(com|com\.tw|com\.hk|com\.sg|co\.jp|co\.uk|com\.au|ca|com\.my)$/.test(ref.hostname)) source='google';
+    else if ((!ref || ref.origin===location.origin) && get(originKey,'sessionStorage')==='google') source='google';
+    if(enabled)set(originKey,source,'sessionStorage');
+  } catch {}
+  let last=0;
+  function record(event) {
+    if (!enabled || location.origin!=='https://zolacoco.com' || get('zola-no-stats')==='yes') return;
+    if (event==='line') {if (Date.now()-last<2000) return;last=Date.now()}
+    fetch('https://zolacoco-tarot.vercel.app/api/quizzes/traffic',{
+      method:'POST',headers:{'Content-Type':'text/plain'},credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',keepalive:true,
+      body:JSON.stringify({event,source,area:page.dataset.area})
+    }).catch(()=>{});
+  }
+  function visit(){record('visit'); if(page.querySelector('.reading.revealed'))record('read')}
+  if(document.prerendering) document.addEventListener('prerenderingchange',visit,{once:true});else visit();
+  addEventListener('hashchange',()=>{if(page.querySelector('.reading.revealed'))record('read')});
+  document.addEventListener('click',e=>{
+    const a=e.target.closest('a');
+    if (a && ['lin.ee','line.me'].includes(a.hostname))record('line');
+  },true);
+  function safeArt(img) {
+    function fallback(){
+      if (img.src.endsWith('/zola-tarot/card-back.webp')) return;
+      img.src='/zola-tarot/card-back.webp';img.alt='';
+    }
+    img.addEventListener('error',fallback,{once:true});
+    if(img.hasAttribute('src') && img.complete && !img.naturalWidth) fallback();
+  }
+  document.querySelectorAll('img[data-fallback]').forEach(safeArt);
+  const find = $('#cardSearch');
+  if(find){
+    find.form.hidden=false;
+    const normal=t=>t.normalize('NFKC').replace(/王牌/g,'一').replace(/[\s牌]/g,'').replace(/星幣|金幣/g,'錢幣').replace(/^皇后$/g,'女皇').replace(/教宗/g,'教皇').replace(/倒吊人/g,'吊人').replace(/侍從/g,'侍者').replace(/首|Ace/ig,'一').replace(/10|[1-9]/g,n=>'〇一二三四五六七八九十'[Number(n)]);
+    function filter(){
+      const term=normal(find.value);
+      let count=0;
+      document.querySelectorAll('.suit').forEach(suit=>{
+        let matches=0;
+        const all = normal(suit.querySelector('h2').textContent.split(' ·')[0]).includes(term);
+        suit.querySelectorAll('.card-index a').forEach(a=>{
+          a.hidden=!all&&!normal(a.textContent).includes(term);
+          if(!a.hidden)matches++;
+        });
+        count+=matches;suit.hidden=matches===0;
+      });
+      $('.matched').textContent=term?(count?'找到 '+count+' 張牌':'查無符合的牌。可以試試「權杖」、「聖杯」、「寶劍」或「錢幣」。'):'';
+    }
+    find.form.addEventListener('submit',e=>{e.preventDefault();filter()});
+    find.form.addEventListener('reset',()=>{setTimeout(filter,0);find.focus()});
+    find.addEventListener('input',filter);
+    filter();
+  }
+  const deck=$('#daily-deck');
+  if(!deck)return;
+  const data=JSON.parse($('#deck-data').textContent);
+  const key='zola-daily-card-v1';
+  const date=()=>new Intl.DateTimeFormat('sv-SE',{timeZone:'Asia/Taipei',year:'numeric',month:'2-digit',day:'2-digit'}).format(new Date());
+  const box=$('#daily-card');
+  let locked=false,today='';
+  const pool=()=>{const tmp=data.slice();return [...deck.children].map(()=>({card:tmp.splice(Math.floor(Math.random()*tmp.length),1)[0],down:Math.random()<.5}))};
+  let picks;
+  function show(c,down,focus) {
+    locked=true;
+    deck.hidden=true;box.hidden=false;
+    const img=box.querySelector('img');img.src=c.img;img.alt=c.name;safeArt(img);
+    box.querySelector('h2').textContent=c.name+(down?' · 逆位':' · 正位');
+    box.querySelector('.meaning').textContent=down?c.down:c.up;
+    box.querySelector('.love').textContent=c.love;
+    box.querySelector('.act').textContent=c.action;
+    box.querySelector('a').href='/tarot-test/guide/'+c.id.split('-')[0]+'#'+c.id;
+    if(focus){box.focus({preventScroll:true});box.scrollIntoView({block:'center',behavior:reduce.matches?'instant':'smooth'});record('read')}
+  }
+  function start(){
+    if(date()===today)return;
+    today=date();locked=false;deck.hidden=false;box.hidden=true;picks=pool();
+    $('#today').textContent=today.replaceAll('-',' / ')+'　每天一張，同一個瀏覽器可以回來重看。';
+    try{
+      const saved=JSON.parse(get(key));
+      const found=data.find(c=>c.id===saved?.id);
+      if(saved?.day===today && found)show(found,!!saved.down,false);
+    } catch {}
+  }
+  [...deck.children].forEach((b,i)=>b.addEventListener('click',()=>{
+    start();if(locked)return;locked=true;
+    const {card,down}=picks[i];
+    b.style.setProperty('--face','url("'+card.img+'")');
+    b.classList.add('turn');
+    if(!set(key,JSON.stringify({day:today,id:card.id,down})))$('#today').textContent='目前的瀏覽器無法儲存今天的牌，可以先截圖留著。';
+    const day=today;
+    setTimeout(()=>{b.classList.remove('turn');if(day===date())show(card,down,true);else start()},reduce.matches?0:530);
+  }));
+  start();
+  addEventListener('pageshow',start);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)start()});
+})();

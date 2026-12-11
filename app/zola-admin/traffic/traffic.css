@@ -1,0 +1,8 @@
+.zola-traffic {max-width: 780px; margin: 0 auto; border: 1px solid var(--za-line); border-radius: 18px; background: #fff; padding: clamp(10px, 3vw, 26px); line-height: 1.65;}
+.zola-traffic table {width: 100%; border-collapse: collapse; margin: 0 0 24px; font-size: clamp(14px, 3.5vw, 16px); font-variant-numeric: tabular-nums;}
+.zola-traffic caption {color: var(--za-title); text-align: left; font-size: 1.15em; font-weight: 700; padding-bottom: 8px;}
+.zola-traffic :is(td, th) {text-align: right; padding: 9px clamp(3px, 1.5vw, 12px); border-bottom: 1px solid var(--za-line); overflow-wrap: anywhere;}
+.zola-traffic th:first-child {text-align: left;}
+.zola-traffic thead {background: var(--za-blue);}
+.zola-traffic tfoot {background: var(--za-blush); font-weight: bold;}
+.zola-traffic p {color: var(--za-muted); margin: 12px 0;}

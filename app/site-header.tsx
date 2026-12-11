@@ -94,6 +94,9 @@ function HeaderView({ viewer, onOpen }: { viewer: MenuViewer; onOpen?: () => voi
       <div className="global-menu-heading"><div><small>ZOLACOCO GUIDE</small><h2>今天，想走進哪一個空間？</h2></div><button type="button" onClick={() => setOpen(false)} aria-label="關閉功能選單">×</button></div>
       <div className="global-account-links">
         <a href="/tarot-test">免費塔羅測驗</a>
+        <a href="/tarot-test/daily">每日一抽</a>
+        <a href="/tarot-test/guide">塔羅百科</a>
+        <a href="/tarot-test/notes">戀愛筆記</a>
         <a href="/services">一對一諮詢與陪跑</a>
       </div>
       <div className="global-menu-groups">
