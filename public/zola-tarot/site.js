@@ -118,11 +118,15 @@ document.addEventListener('click',e=>{
   }));
   // Only coarse categories are counted. No query strings, card choices, URLs or account data.
   const ctrl = $('#tracking-choice');
+  const status=document.createElement('p');
+  status.setAttribute('role','status');
+  ctrl.after(status);
   const dnt = navigator.doNotTrack==='1'||navigator.globalPrivacyControl;
   let enabled = !dnt && get('zola-no-stats')!=='yes';
   function control() {
     ctrl.textContent=dnt?'已依瀏覽器偏好關閉統計':enabled?'關閉使用統計':'開啟使用統計';
     ctrl.disabled=!!dnt;
+    status.textContent='';
   }
   ctrl.addEventListener('click',()=>{
     enabled=!enabled;
@@ -144,9 +148,12 @@ document.addEventListener('click',e=>{
     if (!enabled || location.origin!=='https://zolacoco.com' || get('zola-no-stats')==='yes') return;
     if (event==='line') {if (Date.now()-last<2000) return;last=Date.now()}
     fetch('https://zolacoco-tarot.vercel.app/api/quizzes/traffic',{
-      method:'POST',headers:{'Content-Type':'text/plain'},credentials:'omit',cache:'no-store',referrerPolicy:'no-referrer',keepalive:true,
+      mode:'cors',method:'POST',headers:{'Content-Type':'text/plain'},credentials:'omit',cache:'no-store',referrerPolicy:'strict-origin',keepalive:true,
       body:JSON.stringify({event,source,area:page.dataset.area})
-    }).catch(()=>{});
+    }).then(r=>{
+      if(enabled)status.textContent=r.status===204?'最近一筆使用統計已送達。':'這次的統計未送達，網站功能仍可使用。（'+r.status+'）';
+    }).catch(()=>{if(enabled)status.textContent='這次未能連上統計服務，網站功能仍可使用。'});
+
   }
   function visit(){record('visit'); if(page.querySelector('.reading.revealed'))record('read')}
   if(document.prerendering) document.addEventListener('prerenderingchange',visit,{once:true});else visit();
