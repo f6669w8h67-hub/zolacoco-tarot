@@ -24,7 +24,7 @@ assert(urls.has(origin + '/'), 'Missing canonical homepage in sitemap');
 files.set('sitemap.xml', sitemap);
 files.set('robots.txt', read('robots.txt'));
 for (const name of readdirSync('public/icons')) {
-  if (/^zolacoco-cat04-[\w-]+\.png$/.test(name)) files.set(folder + '/' + name, read('icons/' + name));
+  if (/^zolacoco-(?:cat04|key)-[\w-]+\.png$/.test(name)) files.set(folder + '/' + name, read('icons/' + name));
 }
 const manifest = JSON.parse(read('site.webmanifest', 'utf8'));
 for (const icon of manifest.icons) {
