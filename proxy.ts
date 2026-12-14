@@ -13,6 +13,7 @@ import {
   isStudentPage,
   isStudentRoute,
 } from "./lib/membership-access";
+import { officialRedirect } from "./lib/official-site";
 import { hasTrialAccess, isVisitorTrialPage } from "./lib/visitor-trial";
 
 const configured = isClerkConfigured(process.env);
@@ -106,6 +107,9 @@ const publicDocuments = new Map<string, string>([
 ]);
 
 export default function proxy(request: NextRequest, event: NextFetchEvent) {
+  // The old Vercel address: pages move to zolacoco.com (lib/official-site.ts); APIs stay.
+  const official = officialRedirect(new URL(request.url), request.method);
+  if (official) return NextResponse.redirect(official, 301);
   if (request.method === "GET" || request.method === "HEAD") {
     const { pathname, searchParams } = request.nextUrl;
     if (pathname === "/robots.txt" || pathname === "/sitemap.xml" || pathname === "/zola-tarot/OFL.txt") {
