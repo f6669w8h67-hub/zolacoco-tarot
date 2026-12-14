@@ -24,7 +24,7 @@ assert(urls.has(origin + '/'), 'Missing canonical homepage in sitemap');
 files.set('sitemap.xml', sitemap);
 files.set('robots.txt', read('robots.txt'));
 for (const name of readdirSync('public/icons')) {
-  if (/^zolacoco-key-[\w-]+\.png$/.test(name)) files.set(folder + '/' + name, read('icons/' + name));
+  if (/^zolacoco-cat04-[\w-]+\.png$/.test(name)) files.set(folder + '/' + name, read('icons/' + name));
 }
 const manifest = JSON.parse(read('site.webmanifest', 'utf8'));
 for (const icon of manifest.icons) {
@@ -37,7 +37,7 @@ for (const name of readdirSync('public/zola-tarot')) {
   const source = folder + '/' + name;
   if (/^(?:site\.(?:js|css)|OFL\.txt|[\w-]+\.(?:woff2?|webp|jpe?g|png|avif))$/.test(name)) files.set(source, read(source));
   if (!/^page-[\w-]+\.html$/.test(name)) continue;
-  let html = read(source, 'utf8').replaceAll('/icons/zolacoco-key-', '/zola-tarot/zolacoco-key-')
+  let html = read(source, 'utf8').replaceAll('/icons/zolacoco-cat04-', '/zola-tarot/zolacoco-cat04-')
     .replaceAll('href="/site.webmanifest', 'href="/zola-tarot/site.webmanifest');
   const canon = [...html.matchAll(/<link rel="canonical" href="([^"]+)"/g)];
   assert(canon.length === 1 && urls.delete(canon[0][1]), 'Missing, unlisted or duplicate canonical in ' + name);
