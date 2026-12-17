@@ -26,6 +26,7 @@ export const MENU_GROUPS: readonly MenuGroup[] = [
   {
     label: "內在探索",
     items: [
+      { href: "/daily", title: "每日貼文解析", note: "三個 IG 帳號當天的貼文，解析免費看" },
       { href: "/quizzes", title: "心理測驗", note: "新測驗上架 24 小時內免費看" },
       { href: "/awareness", title: "Zolacoco 覺察卡", note: "抽一張卡，回答一個問自己的問題" },
       { href: "/?tool=intuition#explore", title: "牌面直覺練習", note: "不背牌義，練習自己讀牌", membersOnly: true },

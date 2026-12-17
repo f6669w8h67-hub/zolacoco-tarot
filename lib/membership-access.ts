@@ -4,7 +4,8 @@
 export function isPublicMembershipPage(pathname: string) {
   // 心理測驗 (Zola 2026-11-22): the wall is open to everyone and each quiz is free for its first 24 hours;
   // the quiz page itself asks for a free account for older ones. Only quizzes whose time has come are served.
-  return ["/account", "/sign-in", "/sign-up", "/awareness", "/quizzes"].some(
+  // 每日貼文解析 (Zola 2026-12-17): every post with its reading, free, no account (全部免費，不用註冊).
+  return ["/account", "/sign-in", "/sign-up", "/awareness", "/quizzes", "/daily"].some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
 }
@@ -18,7 +19,8 @@ export function isMembershipServiceRoute(pathname: string) {
   // /api/quizzes/count (心理測驗統計) takes a visitor's count and checks the quiz and who she is itself.
   // Public aggregate events use only this exact POST route. Admin reporting still calls requireAdmin.
   // /api/usage (會員使用次數) counts a signed-in account's use of a tool and checks who it is itself.
-  return ["/api/membership/me", "/api/membership/admin", "/api/cron/membership-reminders", "/api/trial", "/api/quizzes", "/api/quizzes/count", "/api/quizzes/traffic", "/api/quizzes/admin", "/api/quizzes/admin/image", "/api/usage"].some(
+  // /api/daily-posts/admin (每日貼文解析) saves posts and pictures, and checks it is Zola itself (requireAdmin).
+  return ["/api/membership/me", "/api/membership/admin", "/api/cron/membership-reminders", "/api/trial", "/api/quizzes", "/api/quizzes/count", "/api/quizzes/traffic", "/api/quizzes/admin", "/api/quizzes/admin/image", "/api/usage", "/api/daily-posts/admin", "/api/daily-posts/admin/image", "/api/daily-posts/admin/import"].some(
     (path) => pathname === path || pathname === `${path}/`,
   );
 }
