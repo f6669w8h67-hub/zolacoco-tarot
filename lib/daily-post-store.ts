@@ -1,7 +1,17 @@
 // 每日貼文解析 in the database (Neon). A post is public only when it is scheduled and its time has come: every
 // public read below checks that on the server, so a post never shows before it is on Instagram.
+import { readFileSync } from "node:fs";
 import { getSql } from "./membership";
-import { type DailyAccount, type DailyPost, type DailyPostSummary, dailySummary } from "./daily-post";
+import { type DailyAccount, type DailyPost, type DailyPostSummary, dailySummary, isPublished } from "./daily-post";
+
+/** Local preview only (never in production): posts from a JSON file, so the pages can be looked at without
+ *  the database. */
+function previewPosts(): DailyPost[] | null {
+  const file = process.env.DAILY_PREVIEW_FILE;
+  if (process.env.NODE_ENV !== "development" || !file) return null;
+  return (JSON.parse(readFileSync(file, "utf8")) as DailyPost[]).filter((post) => isPublished(post))
+    .sort((a, b) => b.publishAt.localeCompare(a.publishAt) || b.id.localeCompare(a.id));
+}
 
 let schemaPromise: Promise<void> | null = null;
 
@@ -57,7 +67,27 @@ export async function listPublishedDailyPosts(account: DailyAccount | null, befo
   return { posts, more: rows.length > limit };
 }
 
+/** The list page's posts with their texts (for its search), newest first; `before` is the last one shown. */
+export async function listPublishedDailyPostsFull(before: DailyCursor | null, limit = 90) {
+  const preview = previewPosts();
+  if (preview) return { posts: preview.slice(0, limit), more: preview.length > limit };
+  await ensureDailySchema();
+  const sql = getSql();
+  const rows = (before
+    ? await sql`
+        SELECT id, account, kind, title, publish_at, status, data FROM daily_posts
+        WHERE status = 'scheduled' AND publish_at <= now() AND (publish_at, id) < (${before.publishAt}::timestamptz, ${before.id})
+        ORDER BY publish_at DESC, id DESC LIMIT ${limit + 1}`
+    : await sql`
+        SELECT id, account, kind, title, publish_at, status, data FROM daily_posts
+        WHERE status = 'scheduled' AND publish_at <= now()
+        ORDER BY publish_at DESC, id DESC LIMIT ${limit + 1}`) as Row[];
+  return { posts: rows.slice(0, limit).map(fromRow), more: rows.length > limit };
+}
+
 export async function getPublishedDailyPost(id: string) {
+  const preview = previewPosts();
+  if (preview) return preview.find((post) => post.id === id) ?? null;
   await ensureDailySchema();
   const sql = getSql();
   const rows = await sql`
@@ -68,6 +98,11 @@ export async function getPublishedDailyPost(id: string) {
 
 /** The public posts just before and after one, for 上一篇／下一篇. */
 export async function neighbours(post: DailyPost) {
+  const preview = previewPosts();
+  if (preview) {
+    const i = preview.findIndex((p) => p.id === post.id);
+    return { newer: i > 0 ? { id: preview[i - 1].id, title: preview[i - 1].title } : null, older: preview[i + 1] ? { id: preview[i + 1].id, title: preview[i + 1].title } : null };
+  }
   await ensureDailySchema();
   const sql = getSql();
   const [older, newer] = await Promise.all([
