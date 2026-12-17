@@ -86,6 +86,7 @@ const handler = configured ? clerkMiddleware(async (clerkAuth, request) => {
 // reach these files. Member tools, RSC requests and APIs retain the existing gate.
 const publicDocuments = new Map<string, string>([
   ["/", "/zola-tarot/page-home.html"],
+  ["/tarot-teacher", "/zola-tarot/page-teacher.html"],
   ["/tarot-test", "/zola-tarot/page-tarot.html"],
   ["/tarot-test/feelings", "/zola-tarot/page-feelings.html"],
   ["/tarot-test/reunion", "/zola-tarot/page-reunion.html"],
