@@ -1,10 +1,9 @@
 // 心理測驗統計 (Zola 2026-11-26: 有多少人做完測驗，後台也要顯示): a visitor who opens the reading of what she
 // picked, or taps 「私訊 Zola」, adds one. Only how many is kept, never who. The page sends each once per phone
-// per quiz, with a random id so a retry is counted once; Zola's own visits are not counted, nor is a reading
-// the visitor could not have opened (an older quiz while signed out); and each sender has an hourly allowance,
+// per quiz, with a random id so a retry is counted once; Zola's own visits are not counted, nor are unpublished quizzes counted; and each sender has an hourly allowance,
 // so a script cannot run the numbers up (ChatGPT review on #63).
 import { auth } from "@clerk/nextjs/server";
-import { isFreeQuiz, parseQuizCount, quizChoiceKeys } from "@/lib/quiz";
+import { parseQuizCount, quizChoiceKeys } from "@/lib/quiz";
 import { countQuizEvent, getPublishedQuiz } from "@/lib/quiz-store";
 import { getSql } from "@/lib/membership";
 import { isClerkConfigured } from "@/lib/membership-access";
@@ -47,7 +46,6 @@ export async function POST(request: Request) {
     if (!quizChoiceKeys(quiz).includes(count.choice)) return refuse(400);
     const who = await viewer();
     if (who === "zola") return Response.json({ counted: false }, { headers: noStore });
-    if (who === "visitor" && !isFreeQuiz(quiz.publishAt)) return refuse(403);
     const result = await countQuizEvent(count, sender(request));
     if (result === "limited") return refuse(429);
     // "already": this count id was counted before, and the page only missed the answer

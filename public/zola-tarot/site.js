@@ -259,3 +259,23 @@ document.addEventListener('click',e=>{
     article.append(template.content.cloneNode(true));
   }
 })();
+
+/* Fresh public post list: subsequent three-account updates need no Cloudflare static upload. */
+(() => {
+ const target = document.getElementById('zola-post-links');
+ if (!target || location.hostname !== 'zolacoco.com') return;
+ const accounts = {main:'心理測驗',teacher:'塔羅教學',relationship:'感情專欄'};
+ fetch('https://zolacoco-tarot.vercel.app/api/quizzes/posts',{credentials:'omit',mode:'cors',cache:'no-store'})
+ .then(r=>{if(!r.ok)throw Error('posts unavailable');return r.json()})
+ .then(data=>{
+  if(!Array.isArray(data.posts))return;
+  const links=[];
+  for(const key of Object.keys(accounts)){
+    const post=data.posts.find(p=>p.account===key&&typeof p.title==='string'&&/^[A-Za-z0-9_-]{5,32}$/.test(p.id));
+    if(!post)continue;
+    const a=document.createElement('a');a.className='zola-post-link';a.href='https://zolacoco.com/quizzes/posts/'+post.id;
+    const tag=document.createElement('span');tag.textContent=accounts[key];const title=document.createElement('strong');title.textContent=post.title;const arrow=document.createElement('span');arrow.setAttribute('aria-hidden','true');arrow.textContent='→';a.append(tag,title,arrow);links.push(a);
+  }
+  if(links.length===3)target.replaceChildren(...links);
+ }).catch(()=>{});
+})();

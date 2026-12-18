@@ -128,12 +128,10 @@ export function isPublished(quiz: Pick<Quiz, "status" | "publishAt">, now = new 
   return quiz.status === "scheduled" && Date.parse(quiz.publishAt) <= now.getTime();
 }
 
-/** Zola 2026-11-22: 今天的三篇免費，舊測驗要註冊. A quiz is open to everyone for its first 24 hours
- *  (07:00, 11:20 and 17:20 make "today's three"); after that a free account opens it. */
-export const FREE_HOURS = 24;
+/** All published psychological quizzes are free to read without registration (2026-12-18). */
 export function isFreeQuiz(publishAt: string, now = new Date()) {
-  const age = now.getTime() - Date.parse(publishAt);
-  return age >= 0 && age < FREE_HOURS * 60 * 60 * 1000;
+  const timestamp = Date.parse(publishAt);
+  return Number.isFinite(timestamp) && timestamp <= now.getTime();
 }
 
 /* ---------- the IG text ---------- */

@@ -88,11 +88,11 @@ test("the round close-up shows the same piece of the painting as the generator's
   assert.ok(Math.abs((D - H) * py / 100 - -116.2) < 0.6);
 });
 
-test("a quiz is free for its first 24 hours, then needs a free account; drafts and future ones never show", () => {
+test("all published quizzes are free; drafts and future ones never show", () => {
   const now = new Date("2026-11-22T12:00:00Z");
   assert.equal(quiz.isFreeQuiz("2026-11-22T03:20:00Z", now), true);
   assert.equal(quiz.isFreeQuiz("2026-11-21T12:00:01Z", now), true);
-  assert.equal(quiz.isFreeQuiz("2026-11-21T11:59:59Z", now), false);
+  assert.equal(quiz.isFreeQuiz("2026-11-21T11:59:59Z", now), true);
   assert.equal(quiz.isPublished({ status: "scheduled", publishAt: "2026-11-22T13:00:00Z" }, now), false, "not before its time");
   assert.equal(quiz.isPublished({ status: "draft", publishAt: "2026-11-20T00:00:00Z" }, now), false);
 });
@@ -184,13 +184,13 @@ test("what the admin page sends is checked before it is saved", () => {
   assert.match(quiz.parseQuizInput({ ...fs, code: "2026120201" }).error, /F/);
 });
 
-test("the quiz pages are open to everyone; older readings never leave the server for someone signed out", async () => {
+test("the quiz pages and all published readings are open to everyone", async () => {
   const access = await loadTypescript("lib/membership-access.ts");
   assert.equal(access.isPublicMembershipPage("/quizzes"), true);
   assert.equal(access.isPublicMembershipPage("/quizzes/2026112201"), true);
   for (const path of ["/api/quizzes", "/api/quizzes/admin", "/api/quizzes/admin/image"]) assert.equal(access.isMembershipServiceRoute(path), true, path);
   const page = await read("app/quizzes/[code]/page.tsx");
-  assert.match(page, /if \(!isFreeQuiz\(quiz\.publishAt\) && !\(await isSignedIn\(\)\)\) return <QuizLocked quiz=\{quizSummary\(quiz\)\} \/>;/);
+  assert.doesNotMatch(page, /QuizLocked|isSignedIn/);
   const store = await read("lib/quiz-store.ts");
   assert.equal((store.match(/status = 'scheduled' AND publish_at <= now\(\)/g) ?? []).length, 3, "every public read checks the time on the server");
   assert.match(store, /process\.env\.NODE_ENV !== "development" \|\| !file/, "the preview file is never read in production");
@@ -290,10 +290,10 @@ test("統計 /api/quizzes/count: a visitor's reading or LINE tap adds one; nothi
     assert.equal(counted.length, 0, "turned away before the database");
   }
 
-  // an older quiz: a visitor could not have opened it, someone signed in could
+  // an older quiz: both a visitor and someone signed in can read
   ({ route, counted } = await countRoute({ quiz: abcQuiz(hoursAgo(30)) }));
-  assert.equal((await route.POST(send(reading("A")))).status, 403);
-  assert.equal(counted.length, 0);
+  assert.equal((await route.POST(send(reading("A")))).status, 200);
+  assert.equal(counted.length, 1);
   ({ route, counted } = await countRoute({ quiz: abcQuiz(hoursAgo(30)), userId: "user_1" }));
   assert.equal((await route.POST(send(reading("A")))).status, 200);
   assert.equal(counted.length, 1);

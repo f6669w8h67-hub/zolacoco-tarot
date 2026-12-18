@@ -263,3 +263,9 @@ nav .tray{width:min(320px,92vw);padding:14px 22px}
 .story-loading #home > .zola-latest,.story-ready #home > .zola-latest{padding-top:calc(72px + env(safe-area-inset-top,0px) + clamp(10px,2vw,20px))}
 .zola-latest,.zola-latest-frame,.zola-latest-btn{box-sizing:border-box;min-width:0;max-width:100%}
 @media(max-width:760px){.story-loading #home > .zola-latest,.story-ready #home > .zola-latest{padding-top:calc(64px + env(safe-area-inset-top,0px) + 12px)}.zola-latest-frame{grid-template-columns:54px minmax(0,1fr);gap:9px 12px;padding:11px 13px}.zola-latest-frame>img{width:54px;height:78px}.zola-latest-btn{grid-column:1/-1;width:100%;min-height:44px;padding:10px 16px}}
+
+.zola-post-links{max-width:1120px;margin:10px auto 0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.zola-post-link{display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;gap:3px 8px;border:1px solid #e4ccd7;background:#fff;border-radius:12px;padding:11px 14px;color:#744762;text-decoration:none;min-width:0;box-sizing:border-box}
+.zola-post-link>span:first-child{grid-column:1/-1;font-size:.82rem;color:#806780}.zola-post-link strong{font-size:1rem;font-weight:600;line-height:1.55;overflow-wrap:anywhere}
+.zola-post-link:hover,.zola-post-link:focus-visible{background:#f9edf4;outline:2px solid #ac87aa;outline-offset:2px}
+@media(max-width:760px){.zola-post-links{grid-template-columns:1fr;gap:6px}.zola-post-link{padding:9px 11px}}

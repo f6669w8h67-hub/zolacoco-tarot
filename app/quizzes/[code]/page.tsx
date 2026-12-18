@@ -1,11 +1,9 @@
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { isFreeQuiz, isQuizCode, quizSummary } from "@/lib/quiz";
+import { isQuizCode } from "@/lib/quiz";
 import { getPublishedQuiz } from "@/lib/quiz-store";
 import AbcQuizView from "./abc-quiz";
 import FirstSightView from "./first-sight-quiz";
-import QuizLocked from "./quiz-locked";
-import { isSignedIn } from "../quiz-access";
 
 export const dynamic = "force-dynamic";
 
@@ -29,7 +27,5 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 export default async function QuizPage({ params }: Props) {
   const quiz = await load((await params).code);
   if (!quiz) notFound();
-  // an older quiz, signed out: only its cover and title leave the server, never its readings
-  if (!isFreeQuiz(quiz.publishAt) && !(await isSignedIn())) return <QuizLocked quiz={quizSummary(quiz)} />;
   return quiz.kind === "abc" ? <AbcQuizView quiz={quiz} /> : <FirstSightView quiz={quiz} />;
 }

@@ -2,8 +2,8 @@
 // /awareness (Zolacoco 覺察卡) is open to everyone; writing and saving answers stays member-only
 // on the page itself, and every data API is still checked on the server.
 export function isPublicMembershipPage(pathname: string) {
-  // 心理測驗 (Zola 2026-11-22): the wall is open to everyone and each quiz is free for its first 24 hours;
-  // the quiz page itself asks for a free account for older ones. Only quizzes whose time has come are served.
+  // 心理測驗 (Zola 2026-11-22): the wall and all published quizzes are open to everyone;
+  // Only quizzes whose time has come are served.
   return ["/account", "/sign-in", "/sign-up", "/awareness", "/quizzes"].some(
     (path) => pathname === path || pathname.startsWith(`${path}/`),
   );
@@ -18,7 +18,7 @@ export function isMembershipServiceRoute(pathname: string) {
   // /api/quizzes/count (心理測驗統計) takes a visitor's count and checks the quiz and who she is itself.
   // Public aggregate events use only this exact POST route. Admin reporting still calls requireAdmin.
   // /api/usage (會員使用次數) counts a signed-in account's use of a tool and checks who it is itself.
-  return ["/api/membership/me", "/api/membership/admin", "/api/cron/membership-reminders", "/api/trial", "/api/quizzes", "/api/quizzes/count", "/api/quizzes/latest-entry", "/api/quizzes/traffic", "/api/quizzes/admin", "/api/quizzes/admin/image", "/api/usage"].some(
+  return ["/api/membership/me", "/api/membership/admin", "/api/cron/membership-reminders", "/api/trial", "/api/quizzes", "/api/quizzes/count", "/api/quizzes/latest-entry", "/api/quizzes/posts", "/api/quizzes/traffic", "/api/quizzes/admin", "/api/quizzes/admin/image", "/api/usage"].some(
     (path) => pathname === path || pathname === `${path}/`,
   );
 }
