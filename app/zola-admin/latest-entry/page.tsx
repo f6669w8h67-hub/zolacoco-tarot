@@ -47,7 +47,7 @@ export default function LatestEntryAdmin() {
     <section style={{border:"1px solid #dbc8d4",borderRadius:20,padding:"clamp(16px,4vw,32px)",background:"#fffdfd",maxWidth:760}}>
       <form onSubmit={save} style={{display:"grid",gap:16}}>
         <label htmlFor="latest-entry-url" style={{fontWeight:600}}>最新文章網址</label>
-        <input id="latest-entry-url" type="text" value={href} onChange={e=>setHref(e.target.value)} disabled={!ready||busy} required maxLength={500} placeholder="https://zolacoco.com/tarot-test/feelings" style={{minHeight:48,padding:"10px 12px",width:"100%",border:"1px solid #bdb2c4",borderRadius:10,fontSize:"1rem"}}/>
+        <input id="latest-entry-url" type="text" value={href} onChange={e=>setHref(e.target.value)} disabled={!ready||busy} required maxLength={500} placeholder="https://zolacoco.com/quizzes" style={{minHeight:48,padding:"10px 12px",width:"100%",border:"1px solid #bdb2c4",borderRadius:10,fontSize:"1rem"}}/>
         <p style={{margin:0}}>請先確認文章公開、讀者不需要登入。心理測驗若超過免登入期限，首頁會自動回到預設免費解析。</p>
         {ready && live ? <p style={{margin:0}}>目前生效：<a href={live} target="_blank" rel="noreferrer" style={{textDecoration:"underline"}}>{live}</a>{live !== saved ? "（原設定已不再免費）" : ""}</p> : null}
         <div style={{display:"flex",gap:10,flexWrap:"wrap",alignItems:"center"}}>

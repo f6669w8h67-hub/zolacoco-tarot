@@ -244,9 +244,9 @@ document.addEventListener('click',e=>{
   if (link && location.hostname === 'zolacoco.com') {
     function setLink(data) {
       const value = data && data.href;
-      if (typeof value !== 'string' || !/^\/(?:tarot-test\/|daily\/|quizzes\/)/.test(value) || value.includes('\\')) return;
+      if (typeof value !== 'string' || !/^\/(?:tarot-test\/|daily\/|quizzes(?:\/|$))/.test(value) || value.includes('\\')) return;
       const url = new URL(value, location.origin);
-      if (url.origin === location.origin && !url.search && /^\/(?:tarot-test\/|daily\/|quizzes\/)/.test(url.pathname)) link.href = url.pathname + url.hash;
+      if (url.origin === location.origin && !url.search && /^\/(?:tarot-test\/|daily\/|quizzes(?:\/|$))/.test(url.pathname)) link.href = url.href;
     }
     fetch('https://zolacoco-tarot.vercel.app/api/quizzes/latest-entry', {credentials:'omit',mode:'cors',cache:'no-store'})
       .then(r => { if (!r.ok) throw Error('latest-entry unavailable'); return r.json(); })
