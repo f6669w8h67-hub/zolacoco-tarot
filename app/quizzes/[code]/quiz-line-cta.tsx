@@ -24,9 +24,13 @@ export default function QuizLineCta({ hook, link, message, code, choice }: { hoo
   }
 
   return <aside className="qz-cta" aria-labelledby="qz-cta-title">
-    <h3 id="qz-cta-title">想知道更多嗎？</h3>
+    <h3 id="qz-cta-title">想更深入了解自己的狀況嗎？</h3>
+    <p className="qz-cta-hook">大眾解析提供一個方向，每個人的關係與經歷都不同。如果妳有想不通的地方，可以先了解個人解讀，也可以先來 LINE 聊聊。</p>
     {hook ? <p className="qz-cta-hook">{siteWording(hook)}</p> : null}
-    <a className="qz-cta-btn" href={link.href} target="_blank" rel="noopener noreferrer" onClick={counted}>私訊 Zola 聊聊妳的狀況</a>
+    <div className="qz-cta-row" style={{display:"flex",flexWrap:"wrap",gap:12,justifyContent:"center"}}>
+      <a className="qz-cta-btn" href="/services">查看個人解讀與方案</a>
+      <a className="qz-cta-copy" style={{display:"inline-flex",alignItems:"center",justifyContent:"center",padding:"12px 20px",minHeight:48}} href={link.href} target="_blank" rel="noopener noreferrer" onClick={counted}>加入官方 LINE 諮詢</a>
+    </div>
     <p className="qz-cta-small">{prefilled ? `會帶上題目、測驗代碼 ${code} 和妳選到的內容，按下送出就好` : "這個 LINE 不會自動帶入訊息：先複製下面這段，打開 LINE 後貼上傳給我"}</p>
     {prefilled ? null : <p className="qz-cta-message">{message}</p>}
     <div className="qz-cta-row">
