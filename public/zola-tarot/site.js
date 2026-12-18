@@ -237,3 +237,25 @@ document.addEventListener('click',e=>{
   addEventListener('pageshow',start);
   document.addEventListener('visibilitychange',()=>{if(!document.hidden)start()});
 })();
+
+/* Shared conversion module: reads the public setting only, and gives future public-reading templates two CTAs. */
+(() => {
+  const link = document.getElementById('zola-latest-link');
+  if (link && location.hostname === 'zolacoco.com') {
+    function setLink(data) {
+      const value = data && data.href;
+      if (typeof value !== 'string' || !/^\/(?:tarot-test\/|daily\/|quizzes\/)/.test(value) || value.includes('\\')) return;
+      const url = new URL(value, location.origin);
+      if (url.origin === location.origin && !url.search && /^\/(?:tarot-test\/|daily\/|quizzes\/)/.test(url.pathname)) link.href = url.pathname + url.hash;
+    }
+    fetch('https://zolacoco-tarot.vercel.app/api/quizzes/latest-entry', {credentials:'omit',mode:'cors',cache:'no-store'})
+      .then(r => { if (!r.ok) throw Error('latest-entry unavailable'); return r.json(); })
+      .then(setLink).catch(() => {}); // existing safe, public fallback never disappears
+  }
+  for (const article of document.querySelectorAll('main article.page.note, main article[data-public-reading]')) {
+    if (article.querySelector('.zola-convert')) continue;
+    const template = document.createElement('template');
+    template.innerHTML = '<aside class="zola-convert" aria-label="個人解讀與諮詢"><h2>想更深入了解自己的狀況嗎？</h2><p>大眾解析提供一個方向，每個人的關係與經歷都不同。如果妳有想不通的地方，可以先了解個人解讀，也可以先來 LINE 聊聊。</p><div class="zola-convert-actions"><a class="zola-convert-primary" href="/services">查看個人解讀與方案</a><a class="zola-convert-secondary" href="https://lin.ee/tchILJk" target="_blank" rel="noopener noreferrer">加入官方 LINE 諮詢</a></div></aside>';
+    article.append(template.content.cloneNode(true));
+  }
+})();
