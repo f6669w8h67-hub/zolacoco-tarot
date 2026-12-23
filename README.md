@@ -13,7 +13,29 @@ Drizzle support.
 
 The Sites lifecycle CLI runs the locked dependency install before returning this checkout. Edit the source under `app/`, then checkpoint when a coherent milestone is ready to inspect or share. The remote Sites builder runs `npm run build` against the pushed commit. Do not repeat install or build as a normal pre-checkpoint step.
 
-This starter does not use `wrangler.jsonc`.
+## Cloudflare Workers
+
+`wrangler.jsonc` defines the existing Worker, apex domain, static asset handling
+and daily reminder. The Vite plugin writes the deployable configuration to
+`dist/server/wrangler.json`. Wrangler follows `.wrangler/deploy/config.json` when run
+from the repository root after the build. Do not deploy the raw TypeScript entry.
+
+1. Use Linux, Node 24 and `npm ci`. Run `npm run check:cloudflare` from the repository
+   root. It builds, type-checks, runs the tests with local fixtures and performs a
+   dry run. It does not upload a version or modify live traffic.
+2. For Workers Builds, use the same check command. Configure the Clerk publishable
+   key as `NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY` in the build environment as well as
+   at runtime. Keep all private keys and database credentials in runtime secrets.
+   Use separate test bindings for previews. Never enable membership preview in production.
+3. Keep automatic production builds disabled during verification. A staging check
+   should cover sign-in, member access, prices and LINE application, plus anonymous
+   reads of `/quizzes`, an older quiz, all IG feeds and `/api/quizzes/posts`.
+   Use a test account and isolated database. Do not send real reminders.
+4. For a reviewed production candidate, `npx wrangler versions upload` stages a
+   version without promotion. Confirm the build, active version, existing trigger
+   and bindings before routing traffic. Use `npx wrangler deploy` for future
+   automatic releases only after approval. Keep the previous version available
+   for rollback. The reminder handler skips runs without a configured secret.
 
 `install:ci` is intentionally a single, non-retrying `npm ci`. It refuses a concurrent install for the same project, consumes a matching image-seeded npm cache with `--prefer-offline` while retaining registry fallback for a missing cache object, otherwise downloads and verifies the complete vinext tarball recorded in `package-lock.json`, limits npm to one socket, and terminates a stalled install. `build` applies a short timeout and then validates the Sites artifact. These helpers target Linux and use GNU `timeout`; they are not native macOS scripts.
 

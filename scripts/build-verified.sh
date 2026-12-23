@@ -7,6 +7,13 @@ if [[ "${SITES_ENV_READY:-}" != "1" ]]; then
   exec "${script_dir}/sites-env.sh" -- "$0" "$@"
 fi
 
+# Workers Builds does not inherit runtime secrets. Do not publish a main build
+# with a missing browser-side Clerk key, even if local keyless tests pass.
+if [[ "${WORKERS_CI_BRANCH:-}" == "main" && ! "${NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY:-}" =~ ^pk_(test|live)_.+ ]]; then
+  echo "Set NEXT_PUBLIC_CLERK_PUBLISHABLE_KEY in the Cloudflare build environment before production." >&2
+  exit 1
+fi
+
 command -v timeout >/dev/null || {
   echo "build-verified.sh requires GNU timeout." >&2
   exit 69

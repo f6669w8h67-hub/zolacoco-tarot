@@ -21,7 +21,7 @@ test("renders development preview metadata", async (t) => {
   const { default: worker } = await import(workerUrl.href);
 
   const response = await worker.fetch(
-    new Request("http://localhost/", {
+    new Request("http://localhost/?member=1", {
       headers: { accept: "text/html" },
     }),
     {
@@ -62,7 +62,7 @@ test("built worker denies keyless production while keeping auth/account pages re
     ASSETS: { fetch: async () => new Response("Not found", { status: 404 }) },
   }, { waitUntil() {}, passThroughOnException() {} });
 
-  for (const path of ["/", "/healing-room", "/api/journal", "/api/membership/me", "/api/membership/admin"]) {
+  for (const path of ["/?member=1", "/healing-room", "/api/journal", "/api/membership/me", "/api/membership/admin"]) {
     const response = await fetch(path);
     assert.equal(response.status, 503, path);
     assert.equal(response.headers.get("location"), null);
