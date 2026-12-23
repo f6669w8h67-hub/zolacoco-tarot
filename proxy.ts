@@ -113,6 +113,12 @@ export default function proxy(request: NextRequest, event: NextFetchEvent) {
   if (official) return NextResponse.redirect(official, 301);
   if (request.method === "GET" || request.method === "HEAD") {
     const { pathname, searchParams } = request.nextUrl;
+    // Public readers should not need a Clerk handshake. The handlers filter out
+    // drafts and future content. No admin, tracking or mutation route matches.
+    if (/^\/quizzes(?:\/F?\d{10}|\/posts\/[A-Za-z0-9_-]{5,32})?\/?$/.test(pathname) ||
+        /^\/api\/quizzes(?:\/posts)?\/?$/.test(pathname)) {
+      return NextResponse.next();
+    }
     if (pathname === "/robots.txt" || pathname === "/sitemap.xml" || pathname === "/zola-tarot/OFL.txt") {
       return NextResponse.next();
     }
