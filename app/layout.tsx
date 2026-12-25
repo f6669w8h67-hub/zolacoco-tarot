@@ -32,17 +32,18 @@ export const metadata: Metadata = {
   other: {
     "codex-preview": "development",
   },
-  manifest: "/site.webmanifest?v=cat04",
+  manifest: "/site.webmanifest?v=f20",
   appleWebApp: { title: "Zolacoco" },
   icons: {
     icon: [
-      { url: "/icons/zolacoco-cat04-32.png?v=cat04", sizes: "32x32", type: "image/png" },
-      { url: "/icons/zolacoco-cat04-192.png?v=cat04", sizes: "192x192", type: "image/png" },
-      { url: "/icons/zolacoco-cat04-512.png?v=cat04", sizes: "512x512", type: "image/png" },
+      { url: "/icons/zolacoco-f20-16.png?v=f20", sizes: "16x16", type: "image/png" },
+      { url: "/icons/zolacoco-f20-32.png?v=f20", sizes: "32x32", type: "image/png" },
+      { url: "/icons/zolacoco-f20-192.png?v=f20", sizes: "192x192", type: "image/png" },
+      { url: "/icons/zolacoco-f20-512.png?v=f20", sizes: "512x512", type: "image/png" },
     ],
-    shortcut: "/icons/zolacoco-cat04-32.png?v=cat04",
+    shortcut: "/icons/zolacoco-f20-32.png?v=f20",
     apple: [
-      { url: "/icons/zolacoco-cat04-180.png?v=cat04", sizes: "180x180", type: "image/png" },
+      { url: "/icons/zolacoco-f20-180.png?v=f20", sizes: "180x180", type: "image/png" },
     ],
   },
 };

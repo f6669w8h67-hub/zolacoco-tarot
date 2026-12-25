@@ -25,6 +25,7 @@ import {
 import { type CardReading, othersLine, speaksForOthers, synthesisOpening, synthesisParts, topicReading } from "@/lib/tarot-synthesis";
 import { ShareResult } from "@/app/member-atelier";
 import { recordUse } from "./member-usage-client";
+import { useIdentityKey } from "./auth-identity";
 
 
 // Explore v2 (2026-11-13): the practices that open right here are tabs above their panel; tools with
@@ -131,6 +132,9 @@ export default function Home() {
   // 免費體驗 (app/visitor-trial.tsx): a registered, unactivated account gets three completed uses in all;
   // signed out, the page asks to register first. Members are unaffected.
   const trial = useTrial();
+  const identity = useIdentityKey();
+  const [readingOwner, setReadingOwner] = useState<string | null>(null);
+  const [shareRevision, setShareRevision] = useState(0);
   const [topic, setTopic] = useState("今日指引");
   const [selected, setSelected] = useState<TarotCard[]>([]);
   const [spreadId, setSpreadId] = useState<SpreadId>(recommendedSpread("今日指引"));
@@ -301,6 +305,7 @@ export default function Home() {
   function shuffleDeck() {
     if (shuffling || !trial.canPlay) return;
     clearReading();
+    setReadingOwner(identity);
     loadReadings();
     const still = prefersReducedMotion();
     setShuffling(true);
@@ -503,7 +508,11 @@ export default function Home() {
         <label className="tarot-question">
           <span>寫下妳想問的問題（選填）</span>
           <textarea value={question} maxLength={QUESTION_LIMIT} rows={2} placeholder="例如：這段關係接下來會如何發展？"
-            onChange={(event) => setQuestion(event.target.value.slice(0, QUESTION_LIMIT))} />
+            onChange={(event) => {
+              setQuestion(event.target.value.slice(0, QUESTION_LIMIT));
+              // Editing the original question invalidates an open sharing draft and its consent.
+              if (revealed) setShareRevision((revision) => revision + 1);
+            }} />
           <small aria-live="polite">{[...question].length} / {QUESTION_LIMIT}</small>
         </label>
 
@@ -543,6 +552,10 @@ export default function Home() {
                   <div className={`tarot-card suit-${card.suit} ${revealed ? "revealed" : ""}`}><div className="tarot-inner"><TarotCardBack className="tarot-back" /><TarotCardFace card={card} className="tarot-front" /></div></div>
                 </figure>)}
               </div>
+              {!trial.visitor && revealed && readingOwner === identity && <ShareResult key={shareRevision} feature="tarot" question={cleanQuestion(question)}
+                result={[`【塔羅｜${topic}｜${activeSpread.name}】`,
+                  ...selected.map((card, i) => `${i + 1}. ${activeSpread.positions[i]} · ${card.name}`),
+                ].join("\n")} />}
               {/* Reading v4 (ChatGPT spec, 2026-11-13): each card's written reading for the topic stays
                   open; one card also shows its energy, blind spot and first step; the scene and the
                   position notes fold away. Until the readings load, the v3 lines stand in. */}
@@ -585,8 +598,6 @@ export default function Home() {
                 <h3 id="reading-actions-title">接下來可以怎麼做</h3>
                 <ol>{selected.map((card, i) => <li key={`${card.id}-action`}><b>{String(i + 1).padStart(2, "0")}・{activeSpread.positions[i]}｜{card.name}</b><p>{card.action}</p></li>)}</ol>
               </section> : null}
-              {!trial.visitor && revealed && <ShareResult feature="tarot" question={cleanQuestion(question)}
-                result={selected.map((card, i) => activeSpread.positions[i] + " · " + card.name).join("、")} />}
               <section className="tarot-consult" aria-labelledby="tarot-consult-title">
                 <h3 id="tarot-consult-title">想把這次的牌看得更完整？</h3>
                 <p>帶著這次的問題與牌卡，預約更完整的一對一解讀。</p>
