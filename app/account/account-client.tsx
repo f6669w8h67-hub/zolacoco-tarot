@@ -1,6 +1,7 @@
 "use client";
 
 // Clerk + data wiring for /account. Every screen itself lives in account-view.tsx.
+import { MemberSharingCenter } from "../member-atelier";
 import { SignInButton, SignOutButton, useAuth, useClerk } from "@clerk/nextjs";
 import { useCallback, useEffect, useState } from "react";
 import { type ClientMember, type MemberLoadFailure, loadMemberProfile, saveMemberProfile } from "@/lib/member-client";
@@ -13,6 +14,12 @@ import {
 } from "./account-view";
 
 export default function AccountClient() {
+  const { userId } = useAuth();
+  // A session switch clears the previous profile, drafts, and server-side shares immediately.
+  return <AccountSession key={userId ?? "visitor"} />;
+}
+
+function AccountSession() {
   const { isLoaded, isSignedIn } = useAuth();
   const clerk = useClerk();
   const [member, setMember] = useState<ClientMember | null>(null);
@@ -87,5 +94,5 @@ export default function AccountClient() {
     return <AccountErrorView failure={failure} onRetry={retry} signOut={signOut} onManageAccount={() => clerk.openUserProfile()} />;
   }
   if (!member) return <AccountLoadingView />;
-  return <MemberAccountView member={member} now={now} onSave={save} signOut={signOut} />;
+  return <MemberAccountView sharing={member.id ? <MemberSharingCenter key={member.id} memberId={String(member.id)} /> : null} member={member} now={now} onSave={save} signOut={signOut} />;
 }

@@ -7,6 +7,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { FIRST_SIGHT_THEMES, type FirstSightObject, type FirstSightQuiz, lens, quizLineLink, quizMessage, siteWording } from "@/lib/quiz";
 import { countOnce, retryWaiting } from "./quiz-count";
+import { ShareResult } from "@/app/member-atelier";
 import { recordUse } from "../../member-usage-client";
 import QuizLineCta from "./quiz-line-cta";
 
@@ -113,6 +114,7 @@ export default function FirstSightView({ quiz }: { quiz: FirstSightQuiz }) {
           <div className="qz-others-body">{sections(object.text).map((part, j) => <div className="fs-part" key={j}>{part.heading ? <h4>{part.heading}</h4> : null}<p>{part.body}</p></div>)}</div>
         </details>)}
       </div>
+      <ShareResult feature="quizzes" result={quiz.title + " · " + chosen.name} />
       <QuizLineCta hook={quiz.data.hook} link={quizLineLink(quiz.data.lineUrl, message)} message={message} code={quiz.code} choice={chosen.name} />
     </section> : null}
 

@@ -23,6 +23,7 @@ import {
   memberExpiryLabel, recommendedSpread, relationshipLens, spreadAfterTopicChange, spreadForTopic, spreadsForTopic, tarotRecord,
 } from "@/lib/tarot-reading";
 import { type CardReading, othersLine, speaksForOthers, synthesisOpening, synthesisParts, topicReading } from "@/lib/tarot-synthesis";
+import { ShareResult } from "@/app/member-atelier";
 import { recordUse } from "./member-usage-client";
 
 
@@ -584,6 +585,8 @@ export default function Home() {
                 <h3 id="reading-actions-title">接下來可以怎麼做</h3>
                 <ol>{selected.map((card, i) => <li key={`${card.id}-action`}><b>{String(i + 1).padStart(2, "0")}・{activeSpread.positions[i]}｜{card.name}</b><p>{card.action}</p></li>)}</ol>
               </section> : null}
+              {!trial.visitor && revealed && <ShareResult feature="tarot" question={cleanQuestion(question)}
+                result={selected.map((card, i) => activeSpread.positions[i] + " · " + card.name).join("、")} />}
               <section className="tarot-consult" aria-labelledby="tarot-consult-title">
                 <h3 id="tarot-consult-title">想把這次的牌看得更完整？</h3>
                 <p>帶著這次的問題與牌卡，預約更完整的一對一解讀。</p>
@@ -691,7 +694,9 @@ export default function Home() {
                   <div className="feeling-list teaching-options">{intuitionOptions.map((option, index) => <button className={intuitionChoice === option.text ? "active" : ""} key={option.text} onClick={() => { setIntuitionChoice(option.text); setIntuitionFeedback(option); recordUse("intuition"); }}><span>{String.fromCharCode(65 + index)}</span>{option.text}</button>)}</div>
                   {intuitionFeedback && <div className={`answer-feedback ${intuitionFeedback.correct ? "correct" : "trap"}`}><b>{intuitionFeedback.correct ? "這個判斷有依據" : "這是一個常見解牌陷阱"}</b><p>{intuitionFeedback.note}</p></div>}
                   <div className="flow-actions"><button className="flow-button secondary-flow" onClick={() => { setIntuitionStage(0); setIntuitionChoice(""); setIntuitionFeedback(null); }}>上一步</button><button className="flow-button primary-flow" disabled={!intuitionFeedback?.correct} onClick={() => setIntuitionStage(2)}>{intuitionFeedback && !intuitionFeedback.correct ? "再選一個有依據的答案" : "下一步・揭曉牌義"} <b>→</b></button></div>
-                </> : <><div className="reveal-copy"><span>{intuitionCard.name} · {intuitionCard.en}</span><p>{intuitionCard.truth}</p><p><b>容易掉進的盲點：</b>{intuitionCard.blindSpot}</p><p><b>可以嘗試的下一步：</b>{intuitionCard.action}</p><small>妳剛才練習的，是先辨認客觀畫面，再把象徵、感受與生活情境連成一段有依據的解讀。</small></div><div className="flow-actions"><button className="flow-button secondary-flow" onClick={() => drawIntuitionCard(1)}>換一張牌繼續練習</button><button className="flow-button primary-flow" onClick={() => { setExploreTool("journal"); setIntuitionStage(0); setIntuitionChoice(""); setIntuitionFeedback(null); }}>下一步・開始內在筆記 <b>→</b></button></div></>}
+                </> : <><div className="reveal-copy"><span>{intuitionCard.name} · {intuitionCard.en}</span><p>{intuitionCard.truth}</p><p><b>容易掉進的盲點：</b>{intuitionCard.blindSpot}</p><p><b>可以嘗試的下一步：</b>{intuitionCard.action}</p><small>妳剛才練習的，是先辨認客觀畫面，再把象徵、感受與生活情境連成一段有依據的解讀。</small></div>
+                <ShareResult feature="intuition" result={intuitionCard.name} />
+                <div className="flow-actions"><button className="flow-button secondary-flow" onClick={() => drawIntuitionCard(1)}>換一張牌繼續練習</button><button className="flow-button primary-flow" onClick={() => { setExploreTool("journal"); setIntuitionStage(0); setIntuitionChoice(""); setIntuitionFeedback(null); }}>下一步・開始內在筆記 <b>→</b></button></div></>}
               </>}
             </div>}
 

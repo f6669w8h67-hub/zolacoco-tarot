@@ -7,6 +7,7 @@ import { TarotCardBack, TarotCardFace } from "../tarot-card";
 import { createAdvancer } from "@/lib/delayed-advance";
 import "../styles/pearl-page.css";
 import "./healing-room.css";
+import { ShareResult } from "@/app/member-atelier";
 import { recordUse } from "../member-usage-client";
 
 type Room = "lobby" | "emotion" | "relationship" | "sleep" | "strength" | "records";
@@ -108,6 +109,7 @@ export default function HealingRoom(){
 
   {room==="strength"&&<>{step===0&&<StepShell eyebrow="INNER STRENGTH" title="最近的妳，在哪一部分最容易感到無力？" step={1} total={3} onBack={()=>go("lobby")}><ChoiceGrid items={strengthAreas} value={area} onChange={v=>{setArea(v);advancer.advance(1)}}/></StepShell>}{step===1&&<StepShell eyebrow="WHAT REMAINS YOURS" title="現在仍然在妳掌握中的事情是什麼？" copy="可以選擇一個，也可以選擇好幾個。" step={2} total={3} onBack={()=>setStep(0)}><ChoiceGrid multi items={strengthControls} value={controls} onChange={v=>setControls(c=>c.includes(v)?c.filter(x=>x!==v):[...c,v])}/><button className="gold next-wide" disabled={!controls.length} onClick={()=>{setCard(pickCard());setStep(2)}}>抽一張力量牌 →</button></StepShell>}{step===2&&card&&<StepShell eyebrow="YOUR INNER STRENGTH" title="妳的力量沒有消失，只是暫時被疲累蓋住了。" step={3} total={3} onBack={()=>setStep(1)}><CardReveal card={card} label="力量牌"/><div className="insight-list"><article><small>妳現在仍然擁有的力量</small><p>{controls.join("、")}</p></article><article><small>需要放下的消耗</small><p>停止要求自己在還沒準備好時，就必須證明一切。</p></article><article><small>今天可以完成的一個小行動</small><p>{card.action}</p></article><article><small>一句專屬自我肯定</small><p>{powerAffirmations[tarotCards.findIndex(item=>item.id===card.id)%powerAffirmations.length]}</p></article></div><button className="gold next-wide" onClick={()=>{if(!saved)save("重新找回力量",area,controls.join("、"),card.action);setSaved(true)}}>{saved?"這份力量已經收進紀錄":"把這份力量帶回今天"}</button><div className="final-actions"><button onClick={()=>go("lobby")}>回到療癒小房間</button><button onClick={restart}>再做一次</button></div></StepShell>}</>}
 
+  {saved && <ShareResult feature="healing" result={card?.name} />}
   {room==="records"&&<section className="records-page fade-page"><button className="back-room" onClick={()=>go("lobby")}>← 回到療癒小房間</button><p className="heal-eyebrow">MY HEALING RECORDS</p><h1>我的療癒紀錄</h1><p>妳曾經好好陪伴自己的時刻，都會留在這個裝置上。</p><a className="astrology-record-link" href="/astrology-exploration"><span>探索妳的星盤・內在探索紀錄</span><b>查看完整探索紀錄 →</b></a>{records.length===0?<div className="empty-record"><i aria-hidden="true"/><h2>其他療癒練習還沒有紀錄</h2><p>完成任一個療癒練習後，這次的訊息就會收藏在這裡。</p><button className="gold" onClick={()=>go("lobby")}>開始一段療癒練習</button></div>:<div className="record-list">{records.map(r=><article key={r.id}><div><small>{r.date}</small><b>{r.type}</b></div><dl><dt>當時的情緒</dt><dd>{r.emotion||"—"}</dd><dt>抽到的牌</dt><dd>{r.card||"—"}</dd><dt>寫下的句子</dt><dd>{r.sentence||"—"}</dd><dt>今日行動</dt><dd>{r.action||"—"}</dd></dl><button onClick={()=>remove(r.id)}>刪除這筆紀錄</button></article>)}</div>}</section>}
  </main>
 }

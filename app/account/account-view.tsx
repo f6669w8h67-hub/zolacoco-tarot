@@ -283,6 +283,7 @@ function ProfileCard({ member, stage, now, onSave, onSaved, signOut }: {
     <aside className="member-privacy-note" aria-labelledby="member-privacy-title">
       <b id="member-privacy-title">關於妳的會員資料</b>
       <p>我們會使用妳提供的姓名、LINE 名稱或 ID、生日，以及註冊 Email，進行會員身分確認、服務聯繫與會員權限管理。</p>
+      <p>登入後會記錄使用的工具、時間和次數。提問內容只有在妳勾選分享並送出後，才會顯示在會員分享區。妳可以在上方撤回分享。</p>
       <p>這些資料不會公開顯示在網站上，也不會提供給其他會員查看。</p>
       <p>如需查詢、更正或申請刪除個人資料，可以透過 Zola 官方 LINE 聯絡我們。我們會先確認申請者身分，再依資料保存義務及實際服務情況協助處理，並說明處理結果。</p>
     </aside>
@@ -290,7 +291,8 @@ function ProfileCard({ member, stage, now, onSave, onSaved, signOut }: {
   </section>;
 }
 
-export function MemberAccountView({ member, now, onSave, signOut }: {
+export function MemberAccountView({ member, now, onSave, signOut, sharing }: {
+  sharing?: ReactNode;
   member: ClientMember;
   now: number;
   onSave: SaveProfile;
@@ -392,6 +394,7 @@ export function MemberAccountView({ member, now, onSave, signOut }: {
     </div>
     {student ? <Link className="account-records-link account-student-link" href="/practice"><b>學員練習室</b><small>先看畫面、寫下自己的解讀，Zola 會在這裡回覆妳</small><span aria-hidden="true">→</span></Link> : null}
     {coaching ? <Link className="account-records-link account-student-link account-coaching-link" href="/journal"><b>七日陪跑筆記</b><small>每天寫下一個內在提問的答案，Zola 會逐天回覆妳</small><span aria-hidden="true">→</span></Link> : null}
+    {sharing}
     {hasAccess ? <MemberSpaces locked={false} /> : null}
     <ProfileCard member={member} stage={stage} now={now} onSave={onSave} onSaved={focusNextStep} signOut={signOut} />
     {hasAccess ? null : <MemberSpaces locked />}

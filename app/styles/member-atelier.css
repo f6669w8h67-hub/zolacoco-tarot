@@ -1,0 +1,71 @@
+/* Bounded to the share UI so existing tool layouts, including local journals, keep their own styles. */
+html body .za-panel {
+  box-sizing: border-box;
+  width: min(820px,100%);
+  min-width: 0;
+  margin: 18px auto;
+  background: #fffdf9;
+  color: #51404a;
+  border: 1px solid #e2cfb2;
+  border-radius: 20px;
+  padding: clamp(15px, 3vw, 26px);
+  text-align: left;
+  font-size: 16px;
+  line-height: 1.75;
+  letter-spacing: .02em;
+  overflow-wrap: anywhere;
+  scroll-margin-top: 108px;
+}
+html body .za-center { margin: 0 auto 32px; box-shadow: inset 0 0 0 5px #fff, inset 0 0 0 6px #f4e7d6; }
+html body .za-panel .za-heading { margin-right: auto; }
+html body .za-panel .za-heading small { display: block; font-size: 12px; letter-spacing: .18em; color: #83633e; }
+html body .za-panel .za-heading h2 { font: inherit; font-size: clamp(19px, 3.5vw,24px); color: #793b53; font-weight: 650; margin: 0; }
+html body .za-panel .za-buttons { display: flex; align-items: center; flex-wrap: wrap; gap: 10px 14px; }
+html body .za-panel .za-muted { color: #75616a; font-size: 14px; }
+html body .za-center > .za-muted { margin: 12px 0 15px; }
+html body .za-panel .za-buttons button,
+html body .za-panel .za-link {
+  font: inherit; font-size: 15px; line-height: 1.55; color: #73354c; border: 1px solid #ddc8ad; background: #fff;
+  font-weight: 600; min-height: 44px; border-radius: 22px; margin: 0; padding: 9px 16px; cursor: pointer;
+  display: inline-flex; align-items: center; justify-content: center; text-align: center; width: auto;
+}
+html body .za-panel .za-buttons button.za-main { background: #843e55; border-color: #843e55; color: #fffdf8; }
+html body .za-panel a { color: #78304c; text-decoration: underline; text-underline-offset: 4px; }
+html body .za-panel .za-link { background: transparent; border: none; padding-left: 0; }
+html body .za-panel button:disabled { opacity: .58; cursor: default; }
+html body .za-panel :is(button, a, textarea, input, select, summary):focus-visible { outline: 2px solid #8c5473; outline-offset: 3px; }
+html body .za-panel .za-compose { display: block; margin: 0; }
+html body .za-panel .za-compose fieldset { display: grid; gap: 14px; min-width: 0; margin: 0; padding: 0; border: 0; }
+html body .za-panel .za-pair { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; }
+html body .za-panel .za-compose label, html body .za-panel .za-source {
+  display: grid; gap: 4px; min-width: 0; color: #673d4c; font-size: 15px; font-weight: 600;
+  width: auto; text-align: left; line-height: 1.6; letter-spacing: .01em; margin: 0; padding: 0;
+}
+html body .za-panel .za-compose :is(textarea, select) {
+  display: block; box-sizing: border-box; width: 100%; min-width: 0; margin: 0;
+  border: 1px solid #dbc6b0; border-radius: 12px; padding: 9px 12px; resize: vertical;
+  color: #473944; background: #fff; font: inherit; font-weight: 400; font-size: 16px; line-height: 1.6;
+}
+html body .za-panel .za-compose textarea { min-height: 82px; }
+html body .za-panel .za-compose .za-check { display: flex; align-items: flex-start; gap: 10px; font-weight: 500; cursor: pointer; }
+html body .za-panel .za-compose input[type="checkbox"] {
+  padding: 0; margin: 2px 0 0; width: 21px; height: 21px; min-height: 0; flex: none;
+  accent-color: #843e55; cursor: pointer; appearance: auto;
+}
+html body .za-panel .za-entry { display: grid; gap: 9px; padding: 18px 0 10px; border-top: 1px solid #ead9c7; }
+html body .za-panel .za-copy { white-space: pre-wrap; overflow-wrap: anywhere; min-width: 0; }
+html body .za-panel :is(.za-warning, .za-empty, .za-reply, [role="status"], [role="alert"]) {
+  padding: 12px 15px; border-radius: 12px; background: #f4f3ea; color: #39513d; margin: 8px 0;
+}
+html body .za-panel .za-empty { color: #715e63; background: #f8f4f0; }
+html body .za-panel :is(.za-warning, [role="alert"]) { background: #fbefed; color: #882e40; }
+html body .za-panel .za-warning .za-buttons { margin-top: 10px; }
+html body .za-panel .za-estate { padding-top: 13px; margin-top: 14px; border-top: 1px solid #ead9c7; }
+html body .za-panel .za-list { margin: 0; padding: 0; }
+html body .za-panel .za-list summary { display: list-item; padding: 10px 0; font-weight: 600; color: #673d4c; cursor: pointer; }
+@media(max-width: 470px) {
+  html body .za-panel .za-pair { grid-template-columns: minmax(0, 1fr); }
+  html body .za-panel .za-heading { flex-basis: 100%; }
+  html body .za-panel .za-buttons { gap: 8px; }
+  html body .za-panel .za-buttons button { font-size: 14px; padding: 9px 12px; }
+}
