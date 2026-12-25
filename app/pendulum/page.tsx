@@ -6,6 +6,7 @@ import "../styles/pearl-page.css";
 import "./pendulum-v1.css";
 import { choicesFromQuestion, questionQuality } from "./question-quality";
 import { TrialLimitCard, TrialMeter, membershipApplyHref, useTrial } from "../visitor-trial";
+import { ShareResult } from "@/app/member-atelier";
 import { recordUse } from "../member-usage-client";
 
 type Result = "yes" | "no" | "unclear";
@@ -505,6 +506,7 @@ export default function PendulumPage(){
             {trial.visitor?<a className="pv-save" href={membershipApplyHref}>加入會員就能保存紀錄</a>:<button type="button" className="pv-save" disabled={savedId!==null} onClick={save}>{savedId!==null?"已儲存":"儲存結果與感受"}</button>}
           </div>
           {savedId!==null&&<div className="pv-saved" role="status"><p>這次的靈擺結果已保存 ✨</p><button type="button" onClick={viewRecord}>查看我的靈擺紀錄</button></div>}
+          {!trial.visitor && <ShareResult feature="pendulum" question={needsQuestion ? question : ""} result={outcome.label} thought={note} />}
           {saveError&&<p className="pv-save-error" role="alert">目前未能儲存，請確認瀏覽器允許網站儲存資料；妳寫的內容都還在。</p>}
         </div>}
       </div>

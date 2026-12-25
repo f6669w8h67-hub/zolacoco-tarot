@@ -20,6 +20,7 @@ import {
 import { useIdentityKey } from "../auth-identity";
 import { AWARENESS_BACK, breakLines, cardArt, drawCard, phrases, themeLabel, type AwarenessCard } from "./awareness-data";
 import { renderShareCard } from "./share-card";
+import { ShareResult } from "@/app/member-atelier";
 import { recordUse } from "../member-usage-client";
 
 // Zolacoco 覺察卡 (Zola, 2026-11-14): its own public page. Shuffle, then one card turns over.
@@ -283,6 +284,7 @@ export default function AwarenessPage() {
         </div>}
       </div>
 
+      {access === "member" && <ShareResult feature="awareness" result={card.name} thought={answer} />}
       <div className="aw-share">
         <h3>存成 IG 限動圖</h3>
         {share ? <>

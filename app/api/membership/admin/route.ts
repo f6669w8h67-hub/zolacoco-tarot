@@ -47,7 +47,7 @@ export async function GET() {
       ORDER BY CASE m.status WHEN 'pending' THEN 0 WHEN 'active' THEN 1 WHEN 'suspended' THEN 2 ELSE 3 END,
         m.created_at DESC
     `;
-    return Response.json({ members });
+    return Response.json({ members }, { headers: { "Cache-Control": "private, no-store" } });
   } catch (error) {
     return membershipErrorResponse(error);
   }

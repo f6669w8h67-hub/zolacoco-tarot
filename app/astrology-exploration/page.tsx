@@ -16,6 +16,7 @@ import { ASCENDANT_READINGS, ELEMENT_LINES, MARS_LINES, MERCURY_LINES, MOON_READ
 import { WHEEL, type wheelLayout } from "@/lib/natal-wheel";
 import "../styles/pearl-page.css";
 import "./astrology-exploration.css";
+import { ShareResult } from "@/app/member-atelier";
 import { recordUse } from "../member-usage-client";
 
 const YT_ORIGIN = "https://www.youtube-nocookie.com";
@@ -433,6 +434,7 @@ function ChartResult({ computed, music, attachBirth, setAttachBirth, onEdit }: {
       </tbody>
     </table></div>
 
+    <ShareResult feature="astrology" />
     <section className="astro-booking" aria-labelledby="astro-booking-title">
       <small className="astro-kicker">personal chart reading</small>
       <h2 id="astro-booking-title">想看懂整張星盤？</h2>

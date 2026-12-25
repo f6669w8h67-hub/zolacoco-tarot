@@ -6,6 +6,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { type AbcQuiz, CHOICES, type Choice, QUIZ_COLORS, quizLineLink, quizMessage, siteWording } from "@/lib/quiz";
 import { countOnce, retryWaiting } from "./quiz-count";
+import { ShareResult } from "@/app/member-atelier";
 import { recordUse } from "../../member-usage-client";
 import QuizLineCta from "./quiz-line-cta";
 
@@ -117,6 +118,7 @@ export default function AbcQuizView({ quiz }: { quiz: AbcQuiz }) {
           <div className="qz-others-body">{paragraphs(quiz.data.analysis[letter]).map((p, i) => <p key={i}>{p}</p>)}</div>
         </details>)}
       </div>
+      <ShareResult feature="quizzes" result={quiz.title + " · " + revealed} />
       <QuizLineCta hook={quiz.data.hook} link={quizLineLink(quiz.data.lineUrl, message)} message={message} code={quiz.code} choice={revealed} />
     </section> : null}
 

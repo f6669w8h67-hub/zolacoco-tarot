@@ -5,6 +5,7 @@ import Link from "next/link";
 import "../styles/pearl-page.css";
 import "./astro-dice-v1.css";
 import { TrialLimitCard, TrialMeter, membershipApplyHref, useTrial } from "../visitor-trial";
+import { ShareResult } from "@/app/member-atelier";
 import { recordUse } from "../member-usage-client";
 
 type AstroItem = { key:string; symbol:string; name:string; en:string; meaning:string; prompt:string };
@@ -279,6 +280,8 @@ export default function AstroDicePage(){
         {savedId!==null&&<div className="ad2-saved" role="status"><p>這次星骰結果已保存 ✨</p><button type="button" onClick={viewRecord}>查看我的星骰紀錄</button></div>}
         {saveError&&<p className="ad2-save-error" role="alert">目前未能儲存，請確認瀏覽器允許網站儲存資料；妳寫的內容都還在。</p>}
       </div>
+      {!trial.visitor && <ShareResult feature="astro-dice" question={reading.question}
+        result={[roll.planet.name, roll.sign.name, roll.house.name].join(" × ")} thought={note} />}
       <div className="ad2-result-actions"><button type="button" onClick={newQuestion}>換一個問題</button><Link href="/#draw">搭配塔羅再深入一步 →</Link></div>
       <p className="ad2-disclaimer">星骰提供象徵式自我探索，不是科學測量或確定預言；健康、法律、投資、安全與生死相關事項，請以專業資訊為準。</p>
     </section>}
