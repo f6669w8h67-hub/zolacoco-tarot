@@ -254,7 +254,7 @@ function table(){
 }
 function profile(){
  let m=member(ui.id),un=m.shares.filter(s=>!s.read).length;
- let tabs=[['overview','使用概況'],['shares','分享提問',m.shares.length],['explore','莊園探索'],['notes','關心紀錄',m.contacts.length],['settings','會籍管理']];
+ let tabs=[['overview','使用概況'],['shares','牌面與提問',m.shares.length],['explore','莊園探索'],['notes','關心紀錄',m.contacts.length],['settings','會籍管理']];
  let page=({overview:overview,shares:memberQuestions,explore:memberRooms,notes:contacts,settings:management})[ui.tab];
  return `<section class="panel profile"><div class="flex widegap"><span class="av a${(m.id-1)%8} lg">${esc(m.name.slice(-1))}</span><div class="grow"><div class="flex"><h2>${esc(m.name)}</h2>${status(m)}${m.coach?tag('陪跑中','lilac'):''}${m.student?tag('學員','sand'):''}</div><p class="hint">${m.expires===null?'尚未開通':day(-m.expires,true)+' 到期'} · ${m.status==='pending'?'體驗已用 '+m.trial+'／3 次':'申請於 '+day(m.joined,true)}</p></div>
  <div class="flex actions profileact"><button class="btn" onclick="changeTab('settings')">${icon('settings-2',16)}會籍管理</button><button class="btn primary" onclick="contactBox(${m.id},'care')">${icon('heart',16)}關心會員</button></div></div>
@@ -266,7 +266,7 @@ function overview(m){
  return `<section class="panel">${pgHead('使用概況',rangeBtns())}
  <div class="summarygrid">${[['最近使用',recent?ts(recent):'尚無紀錄'],['使用天數',new Set(v.map(x=>x.d)).size+' 天'],['工具使用',sumCounts(e)+' 次'],['莊園探索',m.rooms.filter(x=>x.d<ui.range).length+' 次']].map(([t,n])=>`<div><small>${t}</small><strong>${n}</strong></div>`).join('')}</div>
  <p class="hint">最近使用取全部紀錄，其他數字以所選期間計算。同一工具 10 分鐘內合併計次。莊園須由會員中心進入並同意分享，同一空間 10 分鐘內合併計次。</p><p class="hint split">最近帳號驗證　${esc(m.lastLogin)} · 僅代表登入或開啟會員頁面。工具紀錄按日彙整，顯示當天最後計次時間。沒有紀錄不代表未使用。</p></section>
- <div class="twocol"><section class="panel">${pgHead('主動分享的提問',linkButton('查看全部',`changeTab('shares')`))}${m.shares.slice(0,2).map(s=>shortQuestion({...s,m})).join('')||empty('尚未分享提問','未選擇分享的內容不會顯示。','mail')}</section>
+ <div class="twocol"><section class="panel">${pgHead('分享的牌面與提問',linkButton('查看全部',`changeTab('shares')`))}${m.shares.slice(0,2).map(s=>shortQuestion({...s,m})).join('')||empty('尚未分享牌面或提問','工具使用次數會另行記錄，只有會員確認分享的內容才會出現在這裡。','mail')}</section>
  <section class="panel">${pgHead('工具使用分布',tag('近 '+ui.range+' 天'))}${toolChart([m],ui.range,false)}</section></div>
  <section class="panel">${pgHead('使用趨勢',rangeBtns())}${activityChart([m],ui.range)}</section>
  <section class="panel">${pgHead('最近活動',linkButton('莊園探索',`changeTab('explore')`))}${v.length?timeline(v):empty('這段期間沒有使用紀錄','可以切換到更長的統計期間。')}</section>${monthly([m])}`
@@ -353,8 +353,52 @@ function contacts(m){
 }
 function undoContact(id,i){const entry=member(id).contacts[i];confirmBox('復原處理狀態','取消這次標記，重新檢查是否符合提醒條件。',()=>update({action:'undo',id:entry.uuid},'已復原處理狀態'),'確認復原')}
 
+// Keep the artwork local. Shared text is editable, never a file name or a URL.
+// The deck test verifies every ID against app/tarot-data.ts.
+const cardArt = new Map();
+['愚人','魔術師','女祭司','皇后','皇帝','教皇','戀人','戰車','力量','隱者','命運之輪','正義','吊人','死神','節制','惡魔','高塔','星星','月亮','太陽','審判','世界'].forEach((name,i)=>{
+ cardArt.set(name,'major-'+String(i).padStart(2,'0'));
+});
+for(const [suit,id] of Object.entries({權杖:'wands',聖杯:'cups',寶劍:'swords',錢幣:'pentacles'})){
+ ['一','二','三','四','五','六','七','八','九','十','侍者','騎士','皇后','國王'].forEach((rank,i)=>{
+  cardArt.set(suit+rank,id+'-'+String(i+1).padStart(2,'0'));
+ });
+}
+function hasTarot(s){return s.tool===tools[0]&&!!s.draw?.trim()}
+function readSpread(s){
+ if(!hasTarot(s))return null;
+ const lines=s.draw.trim().split(/\r?\n/);
+ const header=lines[0].match(/^【塔羅｜([^｜【】]{1,30})｜([^｜【】]{1,40})】$/);
+ // Earlier opt-in shares used "牌位 · 牌名、牌位 · 牌名" without a title.
+ const rows=header?lines.slice(1):s.draw.trim().split('、');
+ if(![1,3].includes(rows.length))return null;
+ const cards=[];
+ for(const [i,line] of rows.entries()){
+  const prefix=(i+1)+'. ';
+  if(header&&!line.startsWith(prefix))return null;
+  const pair=(header?line.slice(prefix.length):line).match(/^([^\n·]{1,50}) · ([^\n·]{1,12})$/);
+  if(!pair||!cardArt.has(pair[2]))return null;
+  cards.push({position:pair[1],name:pair[2],id:cardArt.get(pair[2])});
+ }
+ return {label:header?header[1]+' · '+header[2]:'',cards};
+}
+function drawPreview(s){
+ if(!hasTarot(s))return s.tool===tools[0]?'<span class="share-only">只分享提問，未附牌面</span>':'';
+ const spread=readSpread(s);
+ if(!spread)return `<span class="card-line plain-result">${esc(s.draw)}</span>`;
+ return `<span class="card-line">${spread.label?`<span>${esc(spread.label)}</span>`:''}${spread.cards.map(c=>`<b>${esc(c.name)}</b>`).join('')}</span>`;
+}
+function drawDetail(s){
+ if(!s.draw)return s.tool===tools[0]?'<p class="hint">會員未附上這次的牌面。</p>':'';
+ const spread=readSpread(s);
+ if(!spread)return `<div class="line"></div><small>會員分享的結果</small><p class="draw pre">${esc(s.draw)}</p>`;
+ return `<div class="line"></div><div class="flex"><strong>會員分享的牌面</strong><small>${esc(spread.label)}</small></div>
+ <ol class="shared-spread">${spread.cards.map((c,i)=>`<li><img src="/tarot-scenes/${c.id}.webp" alt="" width="110" height="176" onerror="this.hidden=true">
+ <b>${esc(c.name)}</b><small>${i+1}. ${esc(c.position)}</small></li>`).join('')}</ol>`;
+}
+
 function shortQuestion(s){
- return `<button class="row qrow" onclick="question(${s.m.id},'${s.id}')">${avatar(s.m)}<span class="grow"><span class="flex qname"><strong>${esc(s.m.name)}</strong>${!s.read?'<i class="newdot" aria-label="未讀"></i>':''}<small>${s.tool}</small><small class="push">${ts(s)}</small></span><span class="clamp">${esc(s.q)}</span></span>${icon('chevron-right',16)}</button>`
+ return `<button class="row qrow" onclick="question(${s.m.id},'${s.id}')">${avatar(s.m)}<span class="grow"><span class="flex qname"><strong>${esc(s.m.name)}</strong>${!s.read?'<i class="newdot" aria-label="未讀"></i>':''}<small>${s.tool}</small><small class="push">${ts(s)}</small></span><span class="clamp">${esc(s.q)}</span>${drawPreview(s)}</span>${icon('chevron-right',16)}</button>`
 }
 function inbox(){return `<div class="notice">${icon('shield-check',21)}<span>只顯示會員主動分享的內容。撤回後，提問與回覆一併移除。${linkButton('更新提問',"refresh()")}</span></div>`+questionList(db.members)}
 function memberQuestions(m){
@@ -362,24 +406,24 @@ function memberQuestions(m){
 }
 function questionList(ms,m){
  let all=shares(ms);
- let types=[['all','全部',all.length],['unread','未讀',all.filter(x=>!x.read).length],['pending','待回覆',all.filter(x=>!x.reply).length],['answered','已回覆',all.filter(x=>x.reply).length]];
- return `<section class="panel">${m?pgHead('主動分享的提問',linkButton('更新提問','refresh()'),'只顯示這位會員選擇分享的內容。'):''}
+ let types=[['all','全部',all.length],['cards','附牌面',all.filter(hasTarot).length],['unread','未讀',all.filter(x=>!x.read).length],['pending','待回覆',all.filter(x=>!x.reply).length],['answered','已回覆',all.filter(x=>x.reply).length]];
+ return `<section class="panel">${m?pgHead('主動分享的提問',linkButton('更新提問','refresh()'),'點選提問可看完整牌面、牌位與回覆。列表時間為會員分享時間。'):''}
  ${countPills(types,ui.filter,'filt')}<div class="toolbar"><label class="search">${icon('search')}<input type="search" aria-label="搜尋提問" placeholder="搜尋${!m?'會員、':''}提問或牌面" value="${esc(ui.query)}" oninput="searchShares(this.value)"></label>
- <select aria-label="篩選主題" onchange="ui.topic=this.value;searchShares(ui.query)">${opts([['all','全部主題'],...cats,'未分類'],ui.topic)}</select></div>
+ <select aria-label="篩選主題" onchange="ui.topic=this.value;searchShares(ui.query)">${opts([['all','全部分類'],...cats,'未分類'],ui.topic)}</select></div>
  <div id="questions">${questionRows(all)}</div></section>`
 }
 function searchShares(v){ui.query=v;$('#questions').innerHTML=questionRows(shares(ui.p==='member'?[member(ui.id)]:db.members))}
 function questionRows(all){
- let result=all.filter(s=>(ui.filter==='all'||ui.filter==='unread'&&!s.read||ui.filter==='pending'&&!s.reply||ui.filter==='answered'&&s.reply)&&(ui.topic==='all'||ui.topic===s.topic)&&[s.m.name,s.q,s.draw].join(' ').toLowerCase().includes(ui.query.trim().toLowerCase()));
- return result.map(s=>`<article class="questionrow"><div class="flex"><button onclick="openMember(${s.m.id})">${names(s.m,'','sm')}</button>${tag(s.tool,'sand')}${tag(s.topic)}<small class="push">${ts(s)}</small></div><button class="qtitle" onclick="question(${s.m.id},'${s.id}')"><span class="grow">${!s.read?'<i class="newdot"></i> ':''}${esc(s.q)}</span>${tag(!s.read?'未讀':s.reply?'已回覆':'待回覆',!s.read?'red':s.reply?'active':'amber')}${icon('chevron-right',17)}</button></article>`).join('')||empty(all.length?'沒有符合的提問':'尚未主動分享',all.length?'請調整篩選條件。':'即使有使用工具，私人提問也不會出現在這裡。','mail-open')
+ let result=all.filter(s=>(ui.filter==='all'||ui.filter==='cards'&&hasTarot(s)||ui.filter==='unread'&&!s.read||ui.filter==='pending'&&!s.reply||ui.filter==='answered'&&s.reply)&&(ui.topic==='all'||ui.topic===s.topic)&&[s.m.name,s.q,s.draw].join(' ').toLowerCase().includes(ui.query.trim().toLowerCase()));
+ return result.map(s=>`<article class="questionrow"><div class="flex"><button onclick="openMember(${s.m.id})">${names(s.m,'','sm')}</button>${tag(s.tool,'sand')}${s.topic!=='未分類'?tag(s.topic):''}<small class="push">${ts(s)}</small></div><button class="qtitle" onclick="question(${s.m.id},'${s.id}')"><span class="grow">${!s.read?'<i class="newdot"></i> ':''}${esc(s.q)}${drawPreview(s)}</span>${tag(!s.read?'未讀':s.reply?'已回覆':'待回覆',!s.read?'red':s.reply?'active':'amber')}${icon('chevron-right',17)}</button></article>`).join('')||empty(all.length?'沒有符合的提問':'尚未主動分享',all.length?'請調整篩選條件。':'即使有使用工具，私人提問也不會出現在這裡。','mail-open')
 }
 function question(id,key){
  const m=db.self?.id===id?db.self:member(id),s=m?.shares.find(x=>x.id===key);if(!s){hide();render();toast('這則分享已移除');return}
  if(!s.read)return update({action:'read',id:s.uuid,read:true},'',api,()=>question(id,key));
- show('分享提問',`<div class="stack">
+ show(hasTarot(s)?'牌面與提問':'分享提問',`<div class="stack">
  <div class="flex"><button onclick="openMember(${m.id},'shares')">${names(m,'查看會員檔案')}</button><small class="push">${ts(s)}</small></div>
- <div class="letter"><div class="flex">${tag(s.tool,'sand')}${tag(s.topic,'red')}</div><h3>${esc(s.q)}</h3>
- ${s.draw?`<p class="draw">${icon('sparkles',16)} ${esc(s.draw)}</p>`:''}${s.reflection?`<div class="line"></div><small>會員的想法</small><p class="pre">${esc(s.reflection)}</p>`:''}</div>
+ <div class="letter"><div class="flex">${tag(s.tool,'sand')}${s.topic!=='未分類'?tag(s.topic,'red'):''}</div><h3>${esc(s.q)}</h3>
+ ${drawDetail(s)}${s.reflection?`<div class="line"></div><small>會員的想法</small><p class="pre">${esc(s.reflection)}</p>`:''}</div>
  <label>${s.reply?'Zola 的回覆':'寫下回覆'}<textarea rows="3" id="reply" maxlength="2000" placeholder="確認後將顯示於對方的會員中心">${esc(s.reply)}</textarea></label>
  <div class="flex end"><button class="btn" id="unread">標記未讀</button><button class="btn primary" id="replySave">${s.reply?'更新回覆':'回覆給會員'}</button></div>
  <small class="hint">${s.consent?'會員同意將主題計入匿名統計。':'只分享給 Zola，未加入主題統計。'}回覆僅顯示在會員中心。${s.repliedAt?"上次回覆 "+day(ago(s.repliedAt),true)+" "+timeAt(s.repliedAt):""}</small>

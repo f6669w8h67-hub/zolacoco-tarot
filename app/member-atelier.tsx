@@ -16,11 +16,12 @@ function message(error: unknown) {
 }
 
 function Compose({ memberId, isAdmin, source, cancel, success }: ComposeProps) {
-  // Start with a reviewable copy of the current question. No automatic inclusion
-  // of the result, note, local history or any prior consent.
+  // The tarot-specific button opens a local preview of just this draw.
+  // Never import notes, prior readings or prior consent.
+  const cards = source?.feature === "tarot" ? source.result?.slice(0, 500) : undefined;
   const [draft, setDraft] = useState<Draft>(() => ({
     feature: source?.feature ?? "tarot", q: source?.question?.trim().slice(0, 1000) ?? "",
-    draw: "", topic: "", reflection: "", share: false, statistics: false,
+    draw: cards ?? "", topic: "", reflection: "", share: false, statistics: false,
   }));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -49,27 +50,33 @@ function Compose({ memberId, isAdmin, source, cancel, success }: ComposeProps) {
           <label>使用工具<select value={draft.feature} onChange={(event) => edit({ feature: event.target.value as UsageFeature })}>
             {USAGE_FEATURES.map((feature) => <option key={feature.id} value={feature.id}>{feature.label}</option>)}
           </select></label>}
-        <label>主題{draft.statistics ? "（必選）" : "（選填）"}
+        <label>{cards ? "提問分類" : "主題"}{draft.statistics ? "（必選）" : "（選填）"}
           <select value={draft.topic} onChange={(event) => edit({ topic: event.target.value })}>
             <option value="">請選擇</option>{SUBJECTS.map((subject) => <option key={subject}>{subject}</option>)}
           </select>
         </label>
       </div>
-      <label>我的提問<textarea rows={2} maxLength={1000} value={draft.q} onChange={(event) => edit({ q: event.target.value })}
+      <label>我的提問{cards && !anonymous ? "（分享給 Zola 時必填）" : ""}<textarea rows={2} maxLength={1000} value={draft.q} onChange={(event) => edit({ q: event.target.value })}
         placeholder="想跟 Zola 討論什麼？只留下妳想分享的部分。" /></label>
       <div>
-        <label>抽到的牌或結果（選填）<textarea rows={2} maxLength={500} value={draft.draw} onChange={(event) => edit({ draw: event.target.value })} /></label>
-        {source?.result && !draft.draw && <button className="za-link" type="button" onClick={() => edit({ draw: source.result!.slice(0, 500) })}>＋ 帶入這次結果</button>}
+        <label>{cards ? "這次的牌面（可修改或移除）" : "抽到的牌或結果（選填）"}
+          <textarea rows={cards ? cards.split("\n").length : 2} maxLength={500} value={draft.draw} onChange={(event) => edit({ draw: event.target.value })} />
+        </label>
+        {cards ? <button className="za-link" type="button" onClick={() => edit({ draw: draft.draw.trim() ? "" : cards })}>
+          {draft.draw.trim() ? "不分享牌面" : "帶回這次牌面"}
+        </button> : source?.result && !draft.draw && <button className="za-link" type="button" onClick={() => edit({ draw: source.result!.slice(0, 500) })}>＋ 帶入這次結果</button>}
       </div>
       <div>
         <label>想跟 Zola 說的話（選填）<textarea rows={2} maxLength={1500} value={draft.reflection} onChange={(event) => edit({ reflection: event.target.value })} /></label>
         {source?.thought?.trim() && !draft.reflection && <button className="za-link" type="button" onClick={() => edit({ reflection: source.thought!.slice(0, 1500) })}>＋ 帶入這次寫下的感受</button>}
       </div>
       <label className="za-check"><input type="checkbox" checked={draft.share} onChange={(event) => edit({ share: event.target.checked })} />
-        我願意讓 Zola 在我的會員檔案中看到這次的工具、提問和上方填寫的內容。</label>
+        {cards ? `我同意讓 Zola 在會員檔案中看到這次的提問${draft.draw.trim() ? "、牌面" : ""}和上方填寫的內容。` :
+          "我願意讓 Zola 在我的會員檔案中看到這次的工具、提問和上方填寫的內容。"}</label>
       {!isAdmin && <label className="za-check"><input type="checkbox" checked={draft.statistics} onChange={(event) => edit({ statistics: event.target.checked })} />
         我另同意將主題計入匿名統計。</label>}
-      <div className="za-muted">{isAdmin ? "管理員的分享只會進入測試區。" :
+      <div className="za-muted">{cards && draft.share && !draft.q.trim() ? "請先寫下想讓 Zola 看到的問題。" :
+        isAdmin ? "管理員的分享只會進入測試區。" :
         anonymous ? "驗證會籍後只計入主題，不傳送提問、結果和感受。匿名計數無法個別撤回。" :
         draft.share ? "送出後可在會員中心撤回分享，或單獨取消這一題的主題統計。" :
         "請勾選妳同意的項目。未分享也可以照常使用工具。"}</div>
@@ -91,6 +98,7 @@ export function ShareResult(props: Source) {
 }
 
 function ResultPanel(source: Source) {
+  const tarot = source.feature === "tarot" && !!source.result;
   const [owner, setOwner] = useState<Owner | null>(null);
   const [status, setStatus] = useState("");
   const [loading, setLoading] = useState(false);
@@ -110,8 +118,10 @@ function ResultPanel(source: Source) {
       setOwner(null); setDone(true); setStatus(text);
     }} /> : <>
       {!done && <div className="za-buttons">
-        <button type="button" disabled={loading} onClick={() => void open()}>{loading ? "確認會籍中…" : "選擇要分享給 Zola 的內容"}</button>
-        <div className="za-muted">只分享妳勾選確認的這一題。</div>
+        <button type="button" className={tarot ? "za-main" : undefined} disabled={loading} onClick={() => void open()}>
+          {loading ? "確認會籍中…" : tarot ? "分享這次的牌面與提問給 Zola" : "選擇要分享給 Zola 的內容"}
+        </button>
+        <div className="za-muted">{tarot ? "先預覽，勾選並確認後才送出。妳可以只分享提問。" : "只分享妳勾選確認的這一題。"}</div>
       </div>}
       {status && <div role="status">{status} <a href="/account#my-shares">前往會員中心 →</a></div>}
     </>}
